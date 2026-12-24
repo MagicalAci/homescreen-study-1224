@@ -35,6 +35,7 @@ body.bare .phone{border-radius:0;box-shadow:none}
 body.bare .tmeta .dot{animation:none}
 #sec{position:absolute;inset:0;z-index:3;pointer-events:none}
 #sec>*{pointer-events:auto}
+.rc{position:absolute;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:176px;height:56px;border-radius:30px;z-index:20;
   background:rgba(238,234,231,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 0 0 1px rgba(255,255,255,.55);display:flex;align-items:center;padding:4px}
@@ -484,7 +485,11 @@ const S={};
 /* ============ 1. the prototype as it is now ============ */
 S.s1={name:'彩色卡片（原型现状）',sub:'原型截图 · 对照组，不可拖',H:BASE_H,real:true,
  desc:'这一张是原型里现在的样子（直接截的原型首页），不动设计，当对照组，所以它是一张图、不能拖。下面所有方案都接在同一个第一屏后面。',
- ask:'和「全屏封面」比，用户觉得哪个更像杂志、更有时效？',build(){}};
+ ask:'和「全屏封面」比，用户觉得哪个更像杂志、更有时效？',
+ build(sec,top){
+  /* 底图是原型截图，卡片本身不能拖；只在三张卡上盖透明的点击区，点了和其他版本一样打开杂志 */
+  [24,147,269].forEach(x=>{const d=h('div','rc','');d.style.cssText=`left:${x}px;top:${top}px;width:100px;height:140px`;sec.appendChild(d)});
+ }};
 
 /* ============ 2 / 4 / 8 / 9. equal-size covers (rows) ============ */
 function equal(kind){return{H:BASE_H,build(sec,top){

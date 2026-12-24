@@ -66,14 +66,14 @@ const FULL=q.get('full')!=='0';               /* 默认显示整个手机首页�
 const MINMS=(+(q.get('min')||6))*1000;        /* 每种至少玩几秒才能点「玩完了」 */
 const KEY='og_study_exp_v2';
 const ALL={
- c:{v:'sA',  img:'assets/v-card.png', name:{en:'Colour cards',zh:'彩色卡片'}},
+ c:{v:'s1',  img:'assets/v-card.png', name:{en:'Colour cards',zh:'整齐摆放（彩色卡片）'}},
  f:{v:'s5',  img:'assets/v-flow.png', name:{en:'Carousel',    zh:'轮播位'}},
- r:{v:'s2',  img:'assets/v-row.png',  name:{en:'Cover row',   zh:'整齐摆放'}},
+ r:{v:'s2',  img:'assets/v-row.png',  name:{en:'Cover row',   zh:'封面一排'}},
  s:{v:'s6',  img:'assets/v-fan.png',  name:{en:'Stack',       zh:'叠放'}},
  l:{v:'s11', img:'assets/v-rope.png', name:{en:'Clothesline', zh:'挂绳'}},
  u:{v:'s8',  img:'assets/v-mast.png', name:{en:'Logo covers', zh:'统一刊头'}},
  p:{v:'s9',  img:'assets/v-print.png',name:{en:'Framed covers',zh:'白边封面'}}};
-const SET=(q.get('set')||'frs').split('').filter((k,i,a)=>ALL[k]&&a.indexOf(k)===i);   /* ?set=cfrl 加挂绳；u 统一刊头、p 白边封面；顺序无所谓 */
+const SET=(q.get('set')||'fcs').split('').filter((k,i,a)=>ALL[k]&&a.indexOf(k)===i);   /* ?set=cfrl 加挂绳；u 统一刊头、p 白边封面；顺序无所谓 */
 const OPEN=q.get('open')!=='0';               /* 点封面会打开杂志（默认开）；?open=0 关掉 */
 const TOC=q.get('toc')||'none';               /* 打开的杂志用哪种目录条件：none（现状，全屏浏览）、strip、st、scroll、dive、album */
 const WHY=['color','photo','layout','motion','text','other'];
@@ -86,7 +86,7 @@ en:{
  priv:'No name, phone number or email is collected. Your answers stay on this device until you hand it back.',
  start:'Start',
  exTitle:'Try each version',
- exText:'This is the home screen of the app you just read about. The "Trendy" part, near the bottom, has a few versions. Scroll the home screen up to see all of it. Use the buttons below to switch between them. As you open each version, tell us out loud what you notice first and what you think this part of the app is for. Then play with it the way you would if it were your own app: swipe, drag and tap. Tap the cover of the current issue to open the magazine and look through it. Each page inside is a Style effect: a one-tap look you can put on a photo. When you have done this with every version, tap the button below.',
+ exText:'This is the home screen of the app you just read about. The "Trendy" part, near the bottom, has a few versions. The home screen opens scrolled down to it; scroll up to see the rest. Use the buttons below to switch between them. As you open each version, tell us out loud what you notice first and what you think this part of the app is for. Then play with it the way you would if it were your own app: swipe, drag and tap. Tap the cover of the current issue to open the magazine and look through it. Each page inside is a Style effect: a one-tap look you can put on a photo. When you have done this with every version, tap the button below.',
  noOpen:' Tapping a cover does not open the magazine in this demo.',
  utText:'Switch between the versions with the buttons below.',
  loading:'Loading…',
@@ -103,7 +103,7 @@ en:{
  q6:'A new issue of looks comes out every month. Which version makes that clearest, so you can tell at a glance which issue is the newest?',
  next:'Next',
  diffTitle:'How the versions differ',
- diffText:n=>`Here is how the three versions differ. They only differ in the "Trendy" part.<ul><li><b>${n.f}</b>: the covers sit in a carousel that you swipe through, with the current issue in the middle.</li><li><b>${n.r}</b>: full covers, all the same size, neatly side by side in a row.</li><li><b>${n.s}</b>: the covers are piled up like a stack of magazines, with the current issue on top. Drag to leaf through them.</li></ul>Go back and try each one again with this in mind: swipe, drag and tap. When you are done, tap the button below.`,
+ diffText:n=>`Here is how the three versions differ. They only differ in the "Trendy" part.<ul><li><b>${n.f}</b>: the covers sit in a carousel that you swipe through, with the current issue in the middle.</li><li><b>${n.c}</b>: each issue is a card in its own colour, all the same size, neatly side by side.</li><li><b>${n.s}</b>: the covers are piled up like a stack of magazines, with the current issue on top. Drag to leaf through them.</li></ul>Go back and try each one again with this in mind: swipe, drag and tap. When you are done, tap the button below.`,
  q7:'Now that you know how they differ, which one do you think is best overall?',
  q8:'For each version, tell us one thing you like and one thing you would change.',
  like:'One thing you like',
@@ -120,7 +120,7 @@ zh:{
  priv:'不收集姓名、手机号、邮箱。答案只保存在这台设备上，最后由你交给主持人。',
  start:'开始',
  exTitle:'每个版本都玩一玩',
- exText:'这是你刚才读到的那个 App 的首页。靠下面的「Trendy」这一块有几个版本，把首页往上滑可以看全。用下面的按钮在它们之间切换。每打开一个版本，先大声说出你最先注意到什么，以及你觉得这一块是做什么用的。然后像是你自己的 App 那样玩一玩：滑一滑、拖一拖、点一点。点当期的封面可以打开杂志，翻翻里面的内容。里面的每一页都是一个 Style 效果：一键就能套在照片上的一种氛围。每个版本都这样玩过之后，点下面的按钮。',
+ exText:'这是你刚才读到的那个 App 的首页。靠下面的「Trendy」这一块有几个版本，首页打开时已经滑到这一块，往上滑可以看其余部分。用下面的按钮在它们之间切换。每打开一个版本，先大声说出你最先注意到什么，以及你觉得这一块是做什么用的。然后像是你自己的 App 那样玩一玩：滑一滑、拖一拖、点一点。点当期的封面可以打开杂志，翻翻里面的内容。里面的每一页都是一个 Style 效果：一键就能套在照片上的一种氛围。每个版本都这样玩过之后，点下面的按钮。',
  noOpen:'这个演示里点封面不会打开杂志。',
  utText:'用下面的按钮在几个版本之间切换。',
  loading:'加载中…',
@@ -137,7 +137,7 @@ zh:{
  q6:'每个月会出一期新的效果。哪个版本最能让你明确感觉到这一点，一眼就看出哪一期是最新的？',
  next:'下一步',
  diffTitle:'三个版本的区别',
- diffText:n=>`这三个版本的区别是这样的（只有「Trendy」这一块不同）：<ul><li><b>${n.f}</b>：封面排成一圈可以滑动的轮播，当期在中间。</li><li><b>${n.r}</b>：完整的封面，一样大，整整齐齐并排成一行。</li><li><b>${n.s}</b>：封面像一摞杂志叠在一起，当期在最上面，拖动可以一本本翻。</li></ul>请带着这个再回去把每个版本试一遍：滑一滑、拖一拖、点一点。试完点下面的按钮。`,
+ diffText:n=>`这三个版本的区别是这样的（只有「Trendy」这一块不同）：<ul><li><b>${n.f}</b>：封面排成一圈可以滑动的轮播，当期在中间。</li><li><b>${n.c}</b>：每一期是一张自己颜色的卡片，一样大，整整齐齐并排。</li><li><b>${n.s}</b>：封面像一摞杂志叠在一起，当期在最上面，拖动可以一本本翻。</li></ul>请带着这个再回去把每个版本试一遍：滑一滑、拖一拖、点一点。试完点下面的按钮。`,
  q7:'现在你知道区别了，整体上你觉得哪个最好？',
  q8:'每个版本，说一个你喜欢的地方，和一个你想改的地方。',
  like:'喜欢的一点',
@@ -229,11 +229,11 @@ function show(k){
 }
 function hook(f,k){
   const d=f.contentDocument,pg=d.getElementById('pg');
-  if(!FULL){pg.scrollTop=148;pg.style.overflowY='hidden'}
+  if(!FULL){pg.scrollTop=148;pg.style.overflowY='hidden'}else pg.scrollTop=pg.scrollHeight;   /* 整页模式：打开时滚到底，Trendy 才不会被底部的 Home/My 浮条和横条挡住 */
   let st=null;
   d.addEventListener('pointerdown',e=>{if(CUR!==k||MAG)return;st={x:e.clientX,y:e.clientY,m:0,t:e.target}},true);
   d.addEventListener('pointermove',e=>{if(st)st.m=Math.max(st.m,Math.hypot(e.clientX-st.x,e.clientY-st.y))},true);
-  const up=()=>{if(!st)return;const tap=st.m<=8,c=st.t&&st.t.closest&&st.t.closest('.cv');st=null;PER[k][tap?'taps':'drags']++;
+  const up=()=>{if(!st)return;const tap=st.m<=8,c=st.t&&st.t.closest&&st.t.closest('.cv,.rc');st=null;PER[k][tap?'taps':'drags']++;
     if(!tap||!OPEN||!c)return;
     /* 轮播里点两侧的封面只是把它拉到中间，只有点中间那本才打开 */
     if(ALL[k].v==='s5'){const r=c.getBoundingClientRect();if(Math.abs(r.left+r.width/2-196.5)>45)return}
