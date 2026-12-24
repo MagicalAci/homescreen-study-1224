@@ -20,6 +20,7 @@ body.bare .phone{border-radius:0;box-shadow:none}
 .pg{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
 .pg::-webkit-scrollbar{display:none}
 .home{position:relative;width:393px;background:var(--paper) no-repeat 0 0/393px 1000px}
+.hdr{position:absolute;left:0;top:0;width:393px;height:102px;z-index:25;pointer-events:none;background:var(--paper) url(assets/home-full.png) no-repeat 0 0/393px 1000px}
 .sb{position:absolute;left:0;right:0;top:0;height:50px;z-index:30;pointer-events:none}
 .sb .t{position:absolute;left:54px;top:19px;font:600 16px/1 var(--sans);color:#151413}
 .sb .ic{position:absolute;right:26px;top:20px;display:flex;gap:6px;align-items:center}
@@ -318,6 +319,7 @@ body.bare .pick path,body.static .pick path{animation:none;stroke-dashoffset:0}
     <div class="ttl" id="ttl">Trendy</div><div class="tmeta" id="tmeta"></div>
     <div id="sec"></div>
   </div></div>
+  <div class="hdr" id="hdr"></div>
   <div class="sb" id="sb"><span class="t">9:41</span><span class="ic">
     <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
     <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.2l1.9-2a2.7 2.7 0 0 0-3.8 0L8 11.2zM3.6 6.7a6.2 6.2 0 0 1 8.8 0l-1.2 1.3a4.5 4.5 0 0 0-6.4 0L3.6 6.7zM1 4a9.8 9.8 0 0 1 14 0l-1.2 1.3a8.1 8.1 0 0 0-11.6 0L1 4z"/></svg>
