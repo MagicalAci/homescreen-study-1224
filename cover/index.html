@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trendy · 首页摆放方案（可交互）</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--paper:#E6E2DF;--ink:#151413;--glow:#EA4D16;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--cond:'Anton','Arial Narrow',sans-serif;--cin:'Cinzel',Georgia,serif;--gx:.3;--zh:-apple-system,'PingFang SC','Helvetica Neue',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#cfc9c3;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+body:not(.bare){display:flex;justify-content:center;align-items:flex-start;gap:26px;padding:14px 18px}
+body.bare{background:var(--paper)}
+body.bare #tabs,body.bare #notes{display:none}
+#fit{width:393px;height:852px;transform-origin:50% 0;flex:none}
+.phone{position:relative;width:393px;height:852px;overflow:hidden;background:var(--paper);border-radius:46px;box-shadow:0 30px 80px rgba(0,0,0,.28)}
+body.bare .phone{border-radius:0;box-shadow:none}
+.pg{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.pg::-webkit-scrollbar{display:none}
+.home{position:relative;width:393px;background:var(--paper) no-repeat 0 0/393px 1000px}
+.sb{position:absolute;left:0;right:0;top:0;height:50px;z-index:30;pointer-events:none}
+.sb .t{position:absolute;left:54px;top:19px;font:600 16px/1 var(--sans);color:#151413}
+.sb .ic{position:absolute;right:26px;top:20px;display:flex;gap:6px;align-items:center}
+.sb svg{fill:#151413;display:block}
+.ttl{position:absolute;left:24px;font:400 16px/24px var(--serif);color:#2a2826;z-index:2}
+.tmeta{position:absolute;right:24px;z-index:3;display:flex;align-items:center;gap:7px;font:600 9.5px/1 var(--sans);letter-spacing:.14em;color:#4d4741;white-space:nowrap}
+.tmeta b{color:var(--glow);font-weight:800;letter-spacing:.18em}
+.tmeta s{text-decoration:none;opacity:.45}
+.tmeta em{font-style:normal;color:var(--glow);font-weight:800}
+.tmeta .dot{width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 0 rgba(234,77,22,.5);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(234,77,22,.55)}70%,100%{box-shadow:0 0 0 7px rgba(234,77,22,0)}}
+body.bare .tmeta .dot{animation:none}
+#sec{position:absolute;inset:0;z-index:3;pointer-events:none}
+#sec>*{pointer-events:auto}
+.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:176px;height:56px;border-radius:30px;z-index:20;
+  background:rgba(238,234,231,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 0 0 1px rgba(255,255,255,.55);display:flex;align-items:center;padding:4px}
+.dock b{flex:1;height:46px;border-radius:24px;display:grid;place-items:center;font:500 17px var(--serif)}
+.dock b.on{background:#f2efed;color:#d8400d;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.homebar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#151413;z-index:31;pointer-events:none}
+
+/* ---------- left tabs / right notes (desktop only) ---------- */
+#tabs{width:206px;flex:none;font-family:var(--zh);padding-top:8px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:none}
+#tabs h4{font-size:12px;color:#8a8279;font-weight:600;letter-spacing:.04em;margin:0 0 10px}
+#tabs button{display:block;width:100%;text-align:left;border:0;background:rgba(255,255,255,.45);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:500 13px/1.3 var(--zh);color:#4d4741;cursor:pointer}
+#tabs button b{display:block;font-weight:700;color:#151413;margin-bottom:1px}
+#tabs button small{font-size:11px;color:#8a8279}
+#tabs button.on{background:#151413}
+#tabs button.on b{color:#fff}#tabs button.on small{color:#bfb8b0}
+#tabs .sep{height:1px;background:rgba(21,20,19,.14);margin:10px 0}
+#tabs .grp{font-size:11px;color:#8a8279;margin:2px 0 6px;letter-spacing:.04em}
+#notes{width:270px;flex:none;font:400 12.5px/1.6 var(--zh);color:#4d4741;padding-top:8px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:none}
+#notes h3{font-size:15px;color:#151413;margin-bottom:6px}
+#notes p{margin-bottom:9px}
+#notes .k{font-weight:700;color:#151413}
+#notes .ctl{background:rgba(255,255,255,.5);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+#notes .ctl .row2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+#notes .ctl button{border:0;border-radius:8px;padding:5px 9px;font:500 12px var(--zh);background:#fff;color:#4d4741;cursor:pointer}
+#notes .ctl button.on{background:#151413;color:#fff}
+@media(max-width:1000px){#tabs,#notes{display:none}}
+
+/* ---------- covers: one layout per collection ---------- */
+.front{position:absolute;left:0;top:0;width:393px;height:510px;overflow:hidden;background:var(--tone);color:#fff}
+.front .ph,.front .cut{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.front .tint{position:absolute;inset:0}
+.front .strip{position:absolute;left:24px;right:24px;display:flex;justify-content:space-between;font:500 16px/1 var(--sans);letter-spacing:.2em;z-index:4;text-shadow:0 0 12px rgba(0,0,0,.4)}
+.front .strip span:last-child{letter-spacing:.14em}
+.front .bar{position:absolute;right:18px;bottom:18px;width:70px;height:40px;background:#fff;border-radius:2px;z-index:4;padding:5px 6px 12px;display:flex;gap:1px;align-items:stretch}
+.front .bar i{flex:1;background:#111}.front .bar i:nth-child(3n){flex:.5}.front .bar i:nth-child(4n+1){flex:1.6}.front .bar i:nth-child(5n){background:#fff}
+.front .bar::after{content:"OUTGLOW";position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 5px/1 var(--sans);letter-spacing:.2em;color:#111}
+.front .crease{position:absolute;left:12px;top:0;bottom:0;width:16px;z-index:5;background:linear-gradient(90deg,transparent,rgba(0,0,0,.22) 40%,rgba(255,255,255,.22) 62%,transparent)}
+.front .gloss{position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,0) calc(var(--gx)*100% - 30%),rgba(255,255,255,.30) calc(var(--gx)*100%),rgba(255,255,255,0) calc(var(--gx)*100% + 24%)),
+             linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(0,0,0,.12))}
+.front .haze{position:absolute;inset:0;z-index:7;pointer-events:none;background:rgba(230,226,222,var(--hz,0))}
+
+/* Dusk: classic Bazaar. one huge Didone word, head overlaps it, italic second word, side coverline */
+.c-dusk .tint{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.62))}
+.c-dusk .mast{position:absolute;left:24px;right:24px;top:44px;text-align:center;line-height:1;color:#fff;font-family:var(--serif);font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 2px 24px rgba(0,0,0,.18)}
+.c-dusk .mast b{display:block;font-weight:800;line-height:.82}
+.c-dusk .mast i{position:absolute;left:0;top:116px;font:italic 400 56px/1 var(--serif);letter-spacing:-.01em;color:#f7dcc0}
+.c-dusk .strip{top:20px}
+.c-dusk .cl{position:absolute;left:24px;top:344px;font:italic 400 23px/1.12 var(--serif);z-index:4;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.c-dusk .cl em{display:block;margin-top:9px;font:700 11px/1 var(--sans);letter-spacing:.24em;font-style:normal;color:#f7dcc0}
+
+/* CineLight: film. thin sprocket band, full-bleed frame, wide-tracked Roman capitals */
+.c-cine .win{position:absolute;left:0;right:0;top:34px;bottom:0;overflow:hidden}
+.c-cine .win .ph{position:absolute}
+.c-cine .win:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.0) 50%,rgba(6,10,4,.78) 86%),radial-gradient(ellipse at 40% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.34))}
+.c-cine .band{position:absolute;left:0;right:0;top:0;height:34px;background:#0b0e09;z-index:3}
+.c-cine .perf{position:absolute;left:0;right:0;top:7px;height:7px;background:repeating-linear-gradient(90deg,rgba(236,217,160,.6) 0 11px,transparent 11px 24px);opacity:.85}
+.c-cine .strip{top:19px;z-index:4;color:#ecd9a0;font-family:var(--cin);font-weight:600;font-size:13px;letter-spacing:.3em;text-shadow:none}
+.c-cine .mast{position:absolute;left:0;right:0;top:384px;text-align:center;color:#f0dfa8;font-family:var(--cin);font-weight:600;letter-spacing:.3em;text-indent:.3em;white-space:nowrap;line-height:1;z-index:4;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.c-cine .cl{position:absolute;right:24px;top:96px;text-align:right;font:600 13px/1.7 var(--cin);letter-spacing:.34em;color:#f0dfa8;text-transform:uppercase;z-index:4;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.c-cine .cl:before{content:"";display:block;width:34px;height:1px;background:#f0dfa8;margin:0 0 12px auto;opacity:.8}
+
+/* SeaFlash: vertical condensed masthead, flash glint, hair overlaps it */
+.c-sea .tint{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.55))}
+.c-sea .mast{position:absolute;left:18px;top:24px;height:462px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:var(--cond);font-weight:400;letter-spacing:.01em;line-height:.86;color:#fff;white-space:nowrap;text-transform:uppercase;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.c-sea .strip{top:22px;left:auto;right:22px;flex-direction:column;align-items:flex-end;gap:7px}
+.c-sea .cl{position:absolute;left:112px;top:388px;font:italic 400 24px/1.12 var(--serif);z-index:4;text-shadow:0 2px 20px rgba(0,0,0,.55)}
+.spark{position:absolute;z-index:4;width:70px;height:70px;pointer-events:none;animation:tw 3s ease-in-out infinite alternate}
+.spark::before,.spark::after{content:"";position:absolute;left:50%;top:50%;background:radial-gradient(ellipse at 50% 50%,#fff,rgba(255,255,255,0) 70%)}
+.spark::before{width:70px;height:4px;margin:-2px 0 0 -35px}.spark::after{width:4px;height:70px;margin:-35px 0 0 -2px}
+@keyframes tw{from{opacity:.35;transform:scale(.8) rotate(0)}to{opacity:1;transform:scale(1.05) rotate(8deg)}}
+
+
+/* ---------- cover wrapper: scales the 393x510 cover ---------- */
+.cv{position:relative;overflow:hidden;border-radius:2px;box-shadow:0 18px 20px -14px rgba(40,24,10,.55),0 3px 8px rgba(40,24,10,.2);background:#222}
+.cv::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 2px 0 0 rgba(255,255,255,.12);z-index:5}
+.cvi{position:absolute;left:0;top:0;width:393px;height:510px;transform-origin:0 0}
+.cv.mini .strip,.cv.mini .bar,.cv.mini .cl,.cv.mini .crease,.cv.mini .pm,.cv.mini .pk,.cv.mini .ucl em{display:none}
+.cv.dimmed{filter:saturate(.3) brightness(.9);opacity:.8}
+.dim{display:none}
+.front .gloss{opacity:.8}
+
+/* ---------- rows ---------- */
+.row{position:absolute;left:0;width:393px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+.row.snap{scroll-snap-type:x mandatory}
+.trk{position:relative;height:100%}
+.it{position:absolute}
+.it.sn{scroll-snap-align:center}
+.cap{position:absolute;white-space:nowrap;display:flex;gap:8px;align-items:baseline;font:700 9.5px/1 var(--sans);letter-spacing:.1em;color:rgba(21,20,19,.88)}
+.cap span{font-weight:500;color:#7d766e;letter-spacing:.08em}
+.cap.soon{color:#8a8279}
+.cap.r{width:128px;justify-content:flex-end}
+.cap.sm{flex-direction:column;gap:4px;align-items:flex-start}
+.cap.sm span{font-size:8.5px}
+
+/* ---------- next-issue teaser: frosted glass, number only ---------- */
+.tz{position:relative;overflow:hidden;border-radius:2px;box-shadow:0 18px 20px -14px rgba(40,24,10,.5),0 3px 8px rgba(40,24,10,.18),inset 0 0 0 1px rgba(255,255,255,.7)}
+.tzimg{position:absolute;inset:-26px;background-size:cover;background-position:50% 30%;filter:blur(9px) saturate(1.3) brightness(1.06)}
+.tzglass{position:absolute;inset:0;background:linear-gradient(135deg,rgba(240,236,232,.78),rgba(240,236,232,.5) 55%,rgba(240,236,232,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.6);overflow:hidden}
+.tzglass::after{content:"";position:absolute;left:-34%;top:-10%;width:46%;height:130%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0))}
+.tz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;z-index:3;background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.35) 60%,rgba(0,0,0,.05))}
+.tzno{position:absolute;left:0;right:0;top:44%;transform:translateY(-58%);text-align:center;font:800 var(--nf) var(--serif);color:#151413;letter-spacing:-.02em}
+.tzin{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:700 8.5px/1 var(--sans);letter-spacing:.18em;color:rgba(21,20,19,.7)}
+.tzup{position:absolute;left:0;right:0;top:9%;text-align:center;font:600 7.5px/1 var(--sans);letter-spacing:.22em;color:rgba(21,20,19,.5)}
+
+/* ---------- NEW marks (screen-space, sit on the .cv) ---------- */
+.nband{position:absolute;left:0;right:0;top:0;height:17px;z-index:8;background:linear-gradient(180deg,#f0592a,#d6400e);color:#fff;font:800 8px/17px var(--sans);letter-spacing:.26em;text-align:center;text-indent:.26em;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dog{position:absolute;right:0;top:0;width:40px;height:40px;z-index:8;background:linear-gradient(225deg,#f0592a,#d6400e);clip-path:polygon(0 0,100% 0,100% 100%);filter:drop-shadow(-2px 3px 3px rgba(0,0,0,.35))}
+.dog span{position:absolute;right:-3px;top:8px;transform:rotate(45deg);font:800 8px/1 var(--sans);letter-spacing:.14em;color:#fff}
+.rib{position:absolute;right:15px;top:0;width:17px;height:30px;z-index:8;background:linear-gradient(180deg,#f0592a,#d6400e);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.rib span{position:absolute;left:50%;top:5px;transform:translateX(-50%);writing-mode:vertical-rl;font:800 7px/1 var(--sans);letter-spacing:.14em;color:#fff}
+.newbig{position:absolute;left:9px;bottom:5px;z-index:8;font:italic 700 36px/1 var(--serif);letter-spacing:-.01em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.newbig i{font-style:normal;color:#ff6a35}
+.newtag{position:absolute;left:10px;bottom:10px;z-index:8;font:800 10px/1 var(--sans);letter-spacing:.3em;color:#fff;padding-bottom:5px;border-bottom:2px solid var(--glow);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hidecl .cl{display:none}
+
+/* ---------- cover style: uni (same masthead every issue) ---------- */
+.c-uni .tint{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 34%,rgba(0,0,0,0) 54%,rgba(0,0,0,.72))}
+.c-uni .strip{top:20px;font-size:14px}
+.c-uni .umast{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:var(--serif);font-weight:800;letter-spacing:.02em;color:#fff;line-height:1;white-space:nowrap;text-shadow:0 2px 22px rgba(0,0,0,.28);z-index:4}
+.c-uni .ucl{position:absolute;left:24px;right:24px;bottom:34px;z-index:4;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.c-uni .ucl i{display:block;font:italic 400 50px/1 var(--serif)}
+.c-uni .ucl em{display:block;margin-top:12px;font:700 12px/1 var(--sans);letter-spacing:.24em;font-style:normal;color:#f7dcc0}
+.c-uni .bar{display:none}
+/* ---------- cover style: print (ivory paper, framed photo) ---------- */
+.front.c-print{background:#f2eee7;color:#151413}
+.c-print .pm{position:absolute;left:22px;right:22px;top:22px;display:flex;justify-content:space-between;align-items:baseline}
+.c-print .pm b{font:800 24px/1 var(--serif);letter-spacing:.16em}
+.c-print .pm span{font:700 13px/1 var(--sans);letter-spacing:.24em}
+.c-print .pimg{position:absolute;left:22px;right:22px;top:62px;height:338px;overflow:hidden;background:#222}
+.c-print .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.c-print .pt{position:absolute;left:22px;right:22px;top:418px;font:italic 400 46px/1 var(--serif);letter-spacing:-.01em}
+.c-print .pk{position:absolute;left:22px;right:22px;bottom:22px;display:flex;justify-content:space-between;border-top:1px solid rgba(21,20,19,.4);padding-top:11px;font:700 12px/1 var(--sans);letter-spacing:.22em}
+.c-print .gloss{opacity:.45}
+
+/* ---------- cover flow ---------- */
+.cf{position:absolute;left:0;width:393px;perspective:760px;perspective-origin:50% 36%}
+.cf .cfi{position:absolute;-webkit-box-reflect:below 2px linear-gradient(transparent 82%,rgba(255,255,255,.28))}
+.cfcap{position:absolute;left:0;right:0;text-align:center}
+.cfcap b{display:block;font:700 10px/1 var(--sans);letter-spacing:.14em}
+.cfcap small{display:block;margin-top:6px;font:500 9px/1 var(--sans);letter-spacing:.14em;color:#8a8279}
+
+/* ---------- fan / pile ---------- */
+.fan{position:absolute;left:0;width:393px}
+.fan .fi{position:absolute;transform-origin:50% 100%}
+
+/* ---------- spread (inside the issue) ---------- */
+.spr{position:absolute;left:24px;width:345px;height:172px;display:flex;border-radius:3px;box-shadow:0 18px 22px -14px rgba(40,24,10,.5),0 3px 9px rgba(40,24,10,.2)}
+.spr::before,.spr::after{content:"";position:absolute;left:3px;right:-3px;bottom:-3px;height:3px;background:#e9e4dc;border-radius:0 0 3px 3px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.spr::after{left:6px;right:-6px;bottom:-6px;background:#dfd9cf;z-index:-1}
+.spr .pgl{position:relative;flex:1;overflow:hidden;border-radius:3px 0 0 3px;background:#222}
+.spr .pgl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.spr .pgl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 35%,rgba(0,0,0,.62)),linear-gradient(90deg,rgba(0,0,0,0) 80%,rgba(0,0,0,.35))}
+.spr .pgl .k{position:absolute;left:12px;top:12px;z-index:2;font:700 8px/1 var(--sans);letter-spacing:.24em;color:#fff}
+.spr .pgl .t{position:absolute;left:12px;bottom:12px;z-index:2;color:#fff;font:italic 400 22px/1 var(--serif);text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.spr .pgr{position:relative;flex:1;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#d9d3c9,#f4f0ea 14%,#f6f2ec);padding:13px 14px 12px 18px;overflow:hidden}
+.spr .pgr .k{font:700 7.5px/1 var(--sans);letter-spacing:.24em;color:#8a8279}
+.spr .pgr .no{position:absolute;right:12px;top:8px;font:800 40px/1 var(--serif);letter-spacing:-.03em;color:#151413}
+.spr .pgr .dt{margin-top:8px;font:600 8px/1 var(--sans);letter-spacing:.18em;color:#6a635b}
+.spr .pgr ol{list-style:none;position:absolute;left:18px;right:14px;top:70px}
+.spr .pgr li{display:flex;align-items:baseline;gap:9px;padding:6px 0;border-top:1px solid rgba(21,20,19,.2);font:400 14px/1 var(--serif)}
+.spr .pgr li b{font:700 8px/1 var(--sans);letter-spacing:.1em;color:#a55a3c}
+.spr .pgr .go{position:absolute;left:18px;bottom:11px;font:800 8.5px/1 var(--sans);letter-spacing:.2em}
+.spr .curl{position:absolute;right:0;bottom:0;width:24px;height:24px;z-index:3;background:linear-gradient(315deg,#cfc8bd 0%,#e9e4dc 48%,rgba(255,255,255,0) 50%);box-shadow:-2px -2px 5px rgba(0,0,0,.12);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.sprnav{position:absolute;left:24px;width:345px;display:flex;justify-content:space-between;font:600 8.5px/1 var(--sans);letter-spacing:.14em;color:#7d766e}
+.sprnav b{color:#151413}
+
+/* ---------- cover style: colored card (what the prototype has today, same content as the others) ---------- */
+.front.c-card{background:var(--tone);color:#151413}
+.c-card .crease,.c-card .gloss,.c-card .haze{display:none}
+.c-card .cdn{position:absolute;left:18px;top:6px;font:800 214px/1 var(--serif);letter-spacing:-.04em;color:rgba(255,255,255,.34);white-space:nowrap}
+.c-card .cdt{position:absolute;left:24px;right:24px;top:158px;font:600 50px/1 var(--serif);letter-spacing:-.01em;color:#151413;white-space:nowrap}
+.c-card .cdp{position:absolute;left:24px;right:24px;top:232px;bottom:58px;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);background:#222}
+.c-card .cdp img{width:100%;height:100%;object-fit:cover;display:block}
+.c-card .cdv{position:absolute;left:24px;right:24px;bottom:20px;display:flex;justify-content:space-between;font:700 13px/1 var(--sans);letter-spacing:.2em;color:rgba(21,20,19,.82)}
+.cv.cd{border-radius:9px}
+.cv.cd::after{border-radius:9px}
+.cv.mini .cdv{display:none}
+/* ===== v3: interaction + time layer ===== */
+.hx{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hx:active{cursor:grabbing}
+.hx img,.cv img,.tz img{-webkit-user-drag:none;user-select:none}
+.row.drag{scroll-snap-type:none!important;cursor:grabbing}
+.cf.hx,.fan.hx,.sp.hx{touch-action:pan-y}
+.sb{background:linear-gradient(180deg,rgba(230,226,223,.95),rgba(230,226,223,0))}
+
+/* teaser: blur / glass follow the day */
+.tzimg{filter:blur(var(--bl,9px)) saturate(1.3) brightness(1.06)}
+.tzglass{opacity:var(--go,1)}
+.tzin.hot{color:#d6400e;font-weight:800;text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.9)}
+.cap.soon.hot{color:#d6400e}
+.cap.soon.hot span{color:#d6400e;font-weight:700}
+
+/* NEW marks follow classes on .cv */
+.cv.nw-band .strip{visibility:hidden}
+.cv.nw-corner .strip span:last-child,.cv.nw-ribbon .strip span:last-child{visibility:hidden}
+.cv.nw-big .cl,.cv.nw-dim .cl{display:none}
+.cv.mini .nband{height:11px;font-size:5px;line-height:11px}
+
+/* drop-in + light sweep when a new issue arrives */
+@keyframes drop{0%{transform:translateY(-22px) scale(.96);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes sweep{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.cv.drop{animation:drop .75s cubic-bezier(.2,.9,.3,1) both}
+.cv .sweep{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.cv .sweep::before{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:60%;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);transform:translateX(-130%);animation:sweep 1.5s .55s ease-out 1 forwards}
+body.bare .cv.drop,body.static .cv.drop{animation:none}
+body.bare .cv .sweep,body.static .cv .sweep{display:none}
+
+/* ---- spread (page flip) ---- */
+.sp{position:absolute;left:24px;width:345px;height:196px;perspective:1300px;perspective-origin:50% 50%}
+.sp .pg1{position:absolute;top:0;width:172.5px;height:196px;overflow:hidden;background:#f5f1eb}
+.sp .base-l{left:0;border-radius:3px 0 0 3px}
+.sp .base-r{left:172.5px;border-radius:0 3px 3px 0}
+.sp::before{content:"";position:absolute;left:3px;right:-3px;bottom:-4px;height:4px;background:#e9e4dc;border-radius:0 0 3px 3px;box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.sp::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:3px;box-shadow:0 20px 24px -14px rgba(40,24,10,.5),0 3px 9px rgba(40,24,10,.2);pointer-events:none;z-index:0}
+.sp .lf{position:absolute;left:172.5px;top:0;width:172.5px;height:196px;transform-origin:0 50%;transform-style:preserve-3d}
+.sp .fa,.sp .fb{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f5f1eb}
+.sp .fa{border-radius:0 3px 3px 0}
+.sp .fb{transform:rotateY(180deg);border-radius:3px 0 0 3px}
+.sp .sh{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0;z-index:5}
+.sp .gut{position:absolute;left:calc(50% - 9px);top:0;width:18px;height:196px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.2) 50%,rgba(0,0,0,0));z-index:60;pointer-events:none}
+.sp .curl{position:absolute;right:0;bottom:0;width:26px;height:26px;z-index:61;pointer-events:none;background:linear-gradient(315deg,#cfc8bd 0%,#e9e4dc 48%,rgba(255,255,255,0) 50%);box-shadow:-2px -2px 5px rgba(0,0,0,.12);clip-path:polygon(100% 0,100% 100%,0 100%);border-radius:0 0 3px 0}
+.sp .hint{position:absolute;right:7px;bottom:7px;z-index:61;font:700 7px/1 var(--sans);letter-spacing:.2em;color:rgba(21,20,19,.55);pointer-events:none}
+.pl{position:absolute;inset:0;background:#222}
+.pl img.big{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,0) 35%,rgba(0,0,0,.66)),linear-gradient(90deg,rgba(0,0,0,0) 78%,rgba(0,0,0,.35))}
+.pl .k{position:absolute;left:12px;top:12px;z-index:2;font:700 7.5px/1 var(--sans);letter-spacing:.22em;color:#fff;white-space:nowrap}
+.pl .k b{color:#ff7a45;margin-right:6px}
+.pl .t{position:absolute;left:12px;bottom:13px;right:10px;z-index:2;color:#fff;font:italic 400 24px/1 var(--serif);text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.pl .t small{display:block;margin-top:7px;font:600 7.5px/1 var(--sans);letter-spacing:.2em;font-style:normal;color:#f7dcc0}
+.pr{position:absolute;inset:0;background:linear-gradient(90deg,#d9d3c9,#f4f0ea 12%,#f6f2ec);padding:12px 13px 10px 17px}
+.pr .k{font:700 7px/1 var(--sans);letter-spacing:.24em;color:#8a8279}
+.pr .no{position:absolute;right:11px;top:6px;font:800 38px/1 var(--serif);letter-spacing:-.03em;color:#151413}
+.pr .dt{margin-top:7px;font:600 7.5px/1 var(--sans);letter-spacing:.16em;color:#6a635b}
+.pr ol{list-style:none;position:absolute;left:17px;right:13px;top:58px}
+.pr li{display:flex;align-items:center;gap:8px;height:36px;border-top:1px solid rgba(21,20,19,.2);font:400 13px/1 var(--serif)}
+.pr li img{width:24px;height:29px;object-fit:cover;flex:none;border-radius:1px}
+.pr li b{font:700 7.5px/1 var(--sans);letter-spacing:.1em;color:#a55a3c;width:12px;flex:none}
+.pr .go{position:absolute;left:17px;bottom:10px;font:800 8px/1 var(--sans);letter-spacing:.2em}
+.pr.soonp .ol2{position:absolute;left:17px;right:13px;top:58px}
+.pr.soonp .ol2 i{display:block;height:36px;border-top:1px solid rgba(21,20,19,.16);position:relative}
+.pr.soonp .ol2 i::after{content:"";position:absolute;left:0;top:13px;width:64%;height:8px;border-radius:4px;background:rgba(21,20,19,.1)}
+.pr.soonp .ol2 i:nth-child(2)::after{width:48%}.pr.soonp .ol2 i:nth-child(3)::after{width:56%}
+.pl.soonl{background:#cfc8bf}
+.pl.soonl .tzimgp{position:absolute;inset:-20px;background-size:cover;background-position:50% 30%;filter:blur(var(--bl,9px)) saturate(1.2)}
+.pl.soonl::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(240,236,232,.55)}
+.pl.soonl::after{display:none}
+.pl.soonl .big52{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:2;font:800 64px/1 var(--serif);letter-spacing:-.03em;color:#151413}
+.pl.soonl .k{color:#4d4741}
+
+/* ---- film strip (contact sheet) ---- */
+.film{position:absolute;left:0;top:0;background:#171310;box-shadow:0 12px 18px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#E6E2DF 0 6px,transparent 6px 13px)}
+.film::before{top:3px}.film::after{bottom:3px}
+.fedge{position:absolute;font:700 6.5px/1 var(--sans);letter-spacing:.16em;color:#e7a53a;white-space:nowrap;z-index:2}
+.fedge.dim{color:rgba(231,165,58,.55)}
+.pick{position:absolute;z-index:7;overflow:visible;pointer-events:none}
+.pick path{fill:none;stroke:#ea4d16;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.1s .35s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+body.bare .pick path,body.static .pick path{animation:none;stroke-dashoffset:0}
+.picknew{position:absolute;z-index:7;font:italic 700 15px/1 var(--serif);color:#ff7a45;transform:rotate(-7deg);white-space:nowrap;pointer-events:none}
+
+/* ---- wire ---- */
+.wirel{position:absolute;left:0;top:9px;height:2px;background:#2b2724;border-radius:1px;box-shadow:0 3px 5px rgba(0,0,0,.16)}
+.wirel.dash{background:repeating-linear-gradient(90deg,#2b2724 0 6px,transparent 6px 11px);box-shadow:none}
+.hang{position:absolute;top:0;transform-origin:50% 11px;will-change:transform}
+.hang .cvw{position:absolute;left:0;top:14px}
+.peg{position:absolute;left:50%;top:1px;width:9px;height:22px;margin-left:-4.5px;border-radius:2px;z-index:6;background:linear-gradient(90deg,#4a423b,#16120f 55%,#2d2824);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.peg::after{content:"";position:absolute;left:2px;top:3px;bottom:3px;width:1px;background:rgba(255,255,255,.22)}
+.wcap{position:absolute;white-space:nowrap;display:flex;gap:8px;align-items:baseline;font:700 9.5px/1 var(--sans);letter-spacing:.1em;color:rgba(21,20,19,.88)}
+.wcap span{font-weight:500;color:#7d766e;letter-spacing:.08em}
+.wcap.soon{color:#8a8279}.wcap.soon.hot,.wcap.soon.hot span{color:#d6400e}
+
+</style>
+</head>
+<body>
+<nav id="tabs"></nav>
+<div id="fit"><div class="phone" id="phone">
+  <div class="pg" id="pg"><div class="home" id="home">
+    <div class="ttl" id="ttl">Trendy</div><div class="tmeta" id="tmeta"></div>
+    <div id="sec"></div>
+  </div></div>
+  <div class="sb" id="sb"><span class="t">9:41</span><span class="ic">
+    <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.2l1.9-2a2.7 2.7 0 0 0-3.8 0L8 11.2zM3.6 6.7a6.2 6.2 0 0 1 8.8 0l-1.2 1.3a4.5 4.5 0 0 0-6.4 0L3.6 6.7zM1 4a9.8 9.8 0 0 1 14 0l-1.2 1.3a8.1 8.1 0 0 0-11.6 0L1 4z"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#151413" opacity=".45"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" opacity=".5"/></svg>
+  </span></div>
+  <div class="dock" id="dock"><b class="on">Home</b><b>My</b></div>
+  <div class="homebar" id="hb"></div>
+</div></div>
+<aside id="notes"></aside>
+<script>
+const W=393,H=510;
+const q=new URLSearchParams(location.search);
+if(q.has('bare'))document.body.classList.add('bare');
+const POS=q.get('pos')==='top'?'top':'bottom';
+const NAT={bottom:518,top:666};   /* y of the "Trendy" title block in the real prototype home */
+const BASE_H=236;                 /* height of the current Trendy block (title + cards) */
+const pad=n=>String(n).padStart(2,'0');
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+
+/* three issues, monthly numbering. all example data */
+const IS={
+ sea:{id:'sea',no:10,date:'OCT 2026',n:4,tone:'#92b3a8',cover:'cover-seaflash.jpg',cut:'cut-seaflash.png',ypos:35,pos:'50% 18%',title:'SeaFlash',line:'Cool sea light,<br>warm skin.'},
+ cine:{id:'cine',no:11,date:'NOV 2026',n:3,tone:'#d7bf4e',cover:'cover-cinelight.jpg',cut:'cut-cinelight.png',ypos:55,pos:'12% 46%',title:'CineLight',line:'A warm film glow'},
+ dusk:{id:'dusk',no:12,date:'DEC 2026',n:6,tone:'#C0563E',cover:'cover-dusk.jpg',cut:'cut-dusk.png',ypos:37,pos:'50% 34%',title:'Dusk Radiance',line:'The last hour of sun,<br>kept in your photo.'}
+};
+
+function mw(text,font,extra){const m=h('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+font+';'+(extra||'');m.textContent=text;document.body.appendChild(m);const w=m.getBoundingClientRect().width;m.remove();return w}
+function measure(){
+  const fit=(t,wt,fam,extra,wid,max)=>Math.min(max,wid/mw(t,`${wt} 100px ${fam}`,extra)*100);
+  IS.dusk.f1=fit('DUSK',800,"'Playfair Display'",'letter-spacing:-.02em;text-transform:uppercase',345,160);
+  IS.cine.f1=fit('CINELIGHT',600,"'Cinzel'",'letter-spacing:.3em',340,44);
+  IS.sea.f1=fit('SEA FLASH',400,"'Anton'",'letter-spacing:.01em;text-transform:uppercase',440,150);
+  IS.uf=fit('OUTGLOW',800,"'Playfair Display'",'letter-spacing:.02em',345,120);
+}
+const bar=()=>'<div class="bar">'+'<i></i>'.repeat(14)+'</div>';
+const strip=is=>`<div class="strip"><span>No.${is.no}</span><span>${is.date}</span></div>`;
+const phpos=is=>`${is.id==='cine'?'0%':'50%'} ${is.ypos}%`;
+const COVER={
+ dusk:is=>`<img class="ph" src="assets/${is.cover}" style="object-position:50% ${is.ypos}%"><div class="tint"></div>
+   <div class="mast"><b style="font-size:${is.f1}px">DUSK</b><i>Radiance</i></div>
+   <img class="cut" src="assets/${is.cut}" style="object-position:50% ${is.ypos}%">
+   ${strip(is)}<div class="cl">${is.line}<em>+ 6 NEW LOOKS</em></div>${bar()}`,
+ cine:is=>`<div class="win"><img class="ph" src="assets/${is.cover}" style="object-position:0% ${is.ypos}%;height:100%"></div>
+   <div class="band"><div class="perf"></div></div>${strip(is)}
+   <div class="cl">A warm<br>film<br>glow</div>
+   <div class="mast" style="font-size:${is.f1}px">CINELIGHT</div>${bar()}`,
+ sea:is=>`<img class="ph" src="assets/${is.cover}" style="object-position:50% ${is.ypos}%"><div class="tint"></div>
+   <div class="mast" style="font-size:${is.f1}px"><span>SEA FLASH</span></div>
+   <img class="cut" src="assets/${is.cut}" style="object-position:50% ${is.ypos}%">
+   <div class="spark" style="left:238px;top:206px"></div>
+   ${strip(is)}<div class="cl">${is.line}</div>${bar()}`
+};
+const COVER2={
+ uni:is=>`<img class="ph" src="assets/${is.cover}" style="object-position:${phpos(is)}"><div class="tint"></div>
+   <div class="umast" style="font-size:${IS.uf}px">OUTGLOW</div>${strip(is)}
+   <div class="ucl"><i>${is.title}</i><em>${pad(is.n)} NEW LOOKS</em></div>`,
+ card:is=>`<div class="cdn">${is.no}</div><div class="cdt">${is.title}</div><div class="cdp"><img src="assets/${is.cover}" style="object-position:${phpos(is)}"></div><div class="cdv"><span>No.${is.no}</span><span>${pad(is.n)} LOOKS</span><span>${is.date}</span></div>`,
+ print:is=>`<div class="pm"><b>OUTGLOW</b><span>No.${is.no}</span></div>
+   <div class="pimg"><img src="assets/${is.cover}" style="object-position:${phpos(is)}"></div>
+   <div class="pt">${is.title}</div>
+   <div class="pk"><span>${pad(is.n)} NEW LOOKS</span><span>${is.date}</span></div>`
+};
+const frontHTML=(is,kind='std')=>`<div class="front c-${kind==='std'?is.id:kind}" style="--tone:${is.tone}">${kind==='std'?COVER[is.id](is):COVER2[kind](is)}<div class="crease"></div><div class="gloss"></div><div class="haze"></div></div>`;
+const ch=w=>Math.round(w*H/W);
+
+/* ======================== v3 ======================== */
+document.body.classList.toggle('static',q.has('static'));
+const BAREM=q.has('bare');
+/* extra data: the three looks shown inside each issue */
+IS.sea.looks=[['look-seaflash-1.jpg','Chrome Tide'],['look-seaflash-2.jpg','Wet Light'],['look-seaflash-3.jpg','Sorbet Sky']];
+IS.cine.looks=[['look-cinelight-1.jpg','Green Room'],['look-cinelight-2.jpg','Amber Run'],['look-cinelight-3.jpg','Mango Light']];
+IS.dusk.looks=[['look-dusk-1.jpg','Golden Hour'],['look-dusk-2.jpg','Fresh Slice'],['look-dusk-3.jpg','Straw Hat']];
+IS.dusk.cur=true;
+IS.sea.rel='2 WEEKS AGO';IS.cine.rel='LAST WEEK';IS.dusk.rel='THIS WEEK';
+
+/* ---------- time layer (all 待确认) ---------- */
+const TL={on:!q.has('nol'),day:q.get('day')||'mon',style:q.get('new')||'band'};
+const DAYS={
+ mon:{name:'周一 · 上新日（还没看过）',isNew:true, bl:9,  go:1,   until:'IN 7 DAYS',
+      meta:'<b>NEW</b><span>No.51</span><s>·</s><span>NEXT IN <em>7D</em></span>'},
+ wed:{name:'周三 · 已经看过',        isNew:false,bl:5.5,go:.8,  until:'IN 5 DAYS',
+      meta:'<span>No.51 · THIS WEEK</span><s>·</s><span>NEXT IN <em>5D</em></span>'},
+ sun:{name:'周日 · 本期最后一天',     isNew:false,bl:1.8,go:.55, until:'TOMORROW',
+      meta:'<b>LAST DAY</b><s>·</s><span>NEXT ISSUE <em>TOMORROW</em></span>'}
+};
+let FN=false,OWN=false;                                   /* scheme forces the NEW mark on (④) */
+const D=()=>DAYS[TL.day];
+const newOn=()=>FN||(TL.on&&D().isNew);
+const bandOn=()=>newOn()&&!OWN;
+const relOf=is=>TL.on?is.rel:is.date;
+const nextLbl=()=>TL.on?D().until:'JAN 2027';
+const NEWHTML={
+ band:'<div class="nband">NEW THIS WEEK</div>',
+ corner:'<div class="dog"><span>NEW</span></div>',
+ ribbon:'<div class="rib"><span>NEW</span></div>',
+ dim:'<div class="newtag">NEW</div>',
+ big:'<div class="newbig">New<i>.</i></div>'
+};
+function cover(is,w,cls='',kind='std'){
+  const k=w/W,hh=Math.round(H*k),on=bandOn();let c=cls+(kind==='card'?' cd':''),x='';
+  if(is.cur&&on){c+=' nw-'+TL.style;x+=NEWHTML[TL.style]}
+  if(!is.cur&&on&&TL.style==='dim')c+=' dimmed';
+  if(is.cur&&TL.on&&D().isNew&&!FN&&!BAREM&&!q.has('static')){c+=' drop';x+='<div class="sweep"></div>'}
+  return `<div class="cv ${c}" style="width:${w}px;height:${hh}px"><div class="cvi" style="transform:scale(${k})">${frontHTML(is,kind)}</div>${x}</div>`;
+}
+function tz(w,hh,label,up,no='13',hot){
+  const nf=Math.round(w*.4),d=D(),bl=TL.on?d.bl:9,go=TL.on?d.go:1;
+  return `<div class="tz" style="width:${w}px;height:${hh}px;--nf:${nf}px;--bl:${bl}px;--go:${go}"><div class="tzimg" style="background-image:url(assets/look-seaflash-4.jpg)"></div><div class="tzglass"></div>${up?`<div class="tzup">${up}</div>`:''}<div class="tzno">${no}</div><div class="tzin ${hot?'hot':''}">${label}</div></div>`;
+}
+const capH=is=>`<b>No.${is.no}</b><span>${relOf(is)}</span>`;
+const soonH=()=>`<b>No.13</b><span>${nextLbl()}</span>`;
+const hotSoon=()=>TL.on&&TL.day==='sun';
+
+/* ---------- engines ---------- */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=t=>1-Math.pow(1-t,3);
+let ACTIVE=null,PEND=null;
+
+/* mouse drag for scroll rows (touch uses native scrolling) */
+function dragRow(row){
+  let down=false,sx=0,ss=0,moved=0,lastX=0,lastT=0,vx=0,raf=0;
+  const target=vel=>{const c=row.scrollLeft+row.clientWidth/2+vel*200;let best=null,bd=1e9;
+    row.querySelectorAll('.sn').forEach(e=>{const m=e.offsetLeft+e.offsetWidth/2,d=Math.abs(m-c);if(d<bd){bd=d;best=m}});
+    return best==null?row.scrollLeft:clamp(best-row.clientWidth/2,0,row.scrollWidth-row.clientWidth)};
+  const glide=to=>{cancelAnimationFrame(raf);const from=row.scrollLeft,t0=performance.now(),dur=420;
+    const step=now=>{const t=clamp((now-t0)/dur,0,1);row.scrollLeft=from+(to-from)*ease(t);if(t<1)raf=requestAnimationFrame(step);else row.classList.remove('drag')};raf=requestAnimationFrame(step)};
+  row.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;down=true;moved=0;sx=lastX=e.clientX;ss=row.scrollLeft;lastT=performance.now();vx=0;cancelAnimationFrame(raf);row.classList.add('drag');row.setPointerCapture(e.pointerId)});
+  row.addEventListener('pointermove',e=>{if(!down)return;const k=SCALE||1,dx=(e.clientX-sx)/k;moved=Math.max(moved,Math.abs(dx));row.scrollLeft=ss-dx;const n=performance.now();vx=.75*vx+.25*((lastX-e.clientX)/k/Math.max(1,n-lastT));lastX=e.clientX;lastT=n});
+  const up=()=>{if(!down)return;down=false;if(row.querySelector('.sn'))glide(target(vx));else row.classList.remove('drag')};
+  row.addEventListener('pointerup',up);row.addEventListener('pointercancel',up);
+  row.addEventListener('click',e=>{if(moved>5){e.stopPropagation();e.preventDefault()}},true);
+}
+let SCALE=1;
+
+/* float-position carousel: drag / flick / wheel / click / arrow keys */
+function carousel(el,n,render,o={}){
+  let pos=o.init??0,target=pos,raf=0,down=false,sx=0,sp=0,moved=0,lastX=0,lastT=0,vel=0,wt=0;
+  const px=o.px||90,lo=-.25,hi=n-.75;
+  const draw=()=>render(pos);
+  const settle=()=>{cancelAnimationFrame(raf);let lt=performance.now();
+    const step=now=>{const dt=Math.min(40,now-lt);lt=now;const d=target-pos;pos+=d*(1-Math.exp(-dt/80));
+      if(Math.abs(target-pos)<.0015){pos=target;draw();o.onSettle&&o.onSettle(target);return}draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+  const go=i=>{target=clamp(Math.round(i),0,n-1);settle()};
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;down=true;moved=0;sx=lastX=e.clientX;sp=pos;lastT=performance.now();vel=0;cancelAnimationFrame(raf);try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!down)return;const k=SCALE||1,dx=(e.clientX-sx)/k;moved=Math.max(moved,Math.abs(dx));
+    if(moved>3){pos=clamp(sp-dx/px,lo,hi);target=pos;draw();const t=performance.now();vel=.7*vel+.3*(((lastX-e.clientX)/k/px)/Math.max(1,t-lastT));lastX=e.clientX;lastT=t}});
+  const up=e=>{if(!down)return;down=false;
+    if(moved<6){const it=document.elementFromPoint(e.clientX,e.clientY);const c=it&&it.closest('[data-i]');if(c&&el.contains(c)){const i=+c.dataset.i;if(i!==Math.round(pos)){go(i);return}}if(o.onTap){o.onTap(c?+c.dataset.i:null,e);return}go(pos);return}
+    go(pos+vel*260)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();pos=clamp(pos+e.deltaX/px*.9,lo,hi);target=pos;draw();clearTimeout(wt);wt=setTimeout(()=>go(pos),120)}},{passive:false});
+  el.classList.add('hx');draw();
+  ACTIVE={go,get pos(){return pos}};return ACTIVE;
+}
+
+/* ---------- row helpers (v3: every row gets mouse drag) ---------- */
+function rowEl(sec,top,hh,trkW,init,snap){const r=h('div','row hx'+(snap?' snap':''));r.style.cssText=`top:${top}px;height:${hh}px`;const t=h('div','trk');t.style.width=trkW+'px';r.appendChild(t);sec.appendChild(r);r.scrollLeft=init;dragRow(r);return t}
+function put(t,x,top,html,sn){const e=h('div','it'+(sn?' sn':''),html);e.style.cssText=`left:${x}px;top:${top}px`;t.appendChild(e);return e}
+function cap(t,x,top,html,cls=''){const e=h('div','cap '+cls,html);e.style.cssText=`left:${x}px;top:${top}px`;t.appendChild(e);return e}
+
+const S={};
+/* ============ 1. the prototype as it is now ============ */
+S.s1={name:'彩色卡片（原型现状）',sub:'原型截图 · 对照组，不可拖',H:BASE_H,real:true,
+ desc:'这一张是原型里现在的样子（直接截的原型首页），不动设计，当对照组，所以它是一张图、不能拖。下面所有方案都接在同一个第一屏后面。',
+ ask:'和「全屏封面」比，用户觉得哪个更像杂志、更有时效？',build(){}};
+
+/* ============ 2 / 4 / 8 / 9. equal-size covers (rows) ============ */
+function equal(kind){return{H:BASE_H,build(sec,top){
+  const cw=128,c_h=ch(cw),gap=14,step=cw+gap,P=132.5,rowH=c_h+30;
+  const t=rowEl(sec,top,rowH,P*2+step*3+cw,P+step*2+cw/2-196.5,true);
+  [[IS.sea,0],[IS.cine,1],[IS.dusk,2]].forEach(([is,i])=>{
+    const x=P+i*step;put(t,x,0,cover(is,cw,'',kind),true);cap(t,x,c_h+9,capH(is));
+  });
+  put(t,P+3*step,0,tz(cw,c_h,nextLbl(),'NEXT ISSUE','13',hotSoon()),true);
+  cap(t,P+3*step,c_h+9,soonH(),'soon'+(hotSoon()?' hot':''));
+ }}}
+S.s2=Object.assign({name:'全屏封面 · 等大',sub:'左右拖动 · 整张封面铺满',
+ desc:'去掉彩色底，整张封面铺满，三本一样大。本期居中，左右各露一点往期和下期预告，左右拖动翻页（会吸附到封面中间）。尺寸按现在 Trendy 的高度做，没有变高。',
+ ask:'「整张封面」是不是比「卡片」更像杂志、更高级？封面这么小，还有没有冲击力？'},equal('std'));
+S.s4=Object.assign({name:'等大 + NEW 标',sub:'和 2 一样，强制显示 NEW',forceNew:true,
+ desc:'排法和 2 完全一样，只在本期封面上加 NEW 标。右下角可以切换 5 种写法对比。这一张不受「周几」影响，NEW 一直在。',
+ ask:'一眼能看出这期是新的吗？会不会廉价、碍眼？'},equal('std'));
+S.sA=Object.assign({name:'彩色卡片 · 等大',sub:'同一套三期，封面样式 A',
+ desc:'调研用：和 2 的排法、内容完全一样，只把封面换成彩色卡片。',ask:''},equal('card'));
+S.s8=Object.assign({name:'统一刊头',sub:'每期同一个 OUTGLOW 刊头',
+ desc:'排法和 2 一样，只改封面：每一期都用同一个 OUTGLOW 刊头，期名当封面标题。像真杂志一样「刊名不变、每期换封面」。',
+ ask:'比每期各有各的刊头，更像一本持续出的杂志吗？还是少了变化、不够新？'},equal('uni'));
+S.s9=Object.assign({name:'白边印刷封面',sub:'象牙白纸 + 照片嵌框',
+ desc:'排法和 2 一样，只改封面：象牙白纸、照片嵌在框里、下面大号斜体标题。更像印出来的高级刊，不是满版海报。',
+ ask:'有没有「奢侈品刊物」的感觉？还是显得闷、不够新潮？'},equal('print'));
+
+/* ============ 3. unequal ============ */
+S.s3={name:'全屏封面 · 大小不一',sub:'左右拖动 · 本期大、往期小',H:BASE_H,
+ desc:'本期大、往期和预告小，大小本身就在说「哪本是新的」。（我按「还在抢先期的大、已对所有人开放的小」理解，待确认。）',
+ ask:'不看字就能知道哪本最新吗？往期会不会被冷落？',
+ build(sec,top){
+  const sw=72,bw=128,c_hb=ch(bw),c_hs=ch(sw),rowH=c_hb+30,g=10;
+  const x49=0,x50=sw+g,x51=2*(sw+g),x52=x51+bw+g;
+  const t=rowEl(sec,top,rowH,x52+sw+60,((x50+x52+sw)/2)-196.5,false);
+  const base=c_hb;
+  put(t,x49,base-c_hs,cover(IS.sea,sw,'mini'));cap(t,x49,base+9,'<b>49</b>','sm');
+  put(t,x50,base-c_hs,cover(IS.cine,sw,'mini'));cap(t,x50,base+9,'<b>50</b>','sm');
+  put(t,x51,0,cover(IS.dusk,bw));cap(t,x51,base+9,capH(IS.dusk));
+  put(t,x52,base-c_hs,tz(sw,c_hs,TL.on?(TL.day==='sun'?'TOMORROW':D().until.replace('IN ','')):'JAN','','13',hotSoon()));cap(t,x52,base+9,'<b>13</b>','soon'+(hotSoon()?' hot':''));
+ }};
+
+/* ============ 5. cover flow (draggable) ============ */
+const ITEMS=()=>[IS.sea,IS.cine,IS.dusk,'soon'];
+S.s5={name:'封面流',sub:'左右拖动 / 点旁边的封面',H:244,
+ desc:'你说喜欢的那个，这次可以拖了：按住左右拖（手机上就是滑），或者直接点旁边那本，它会转到中间。本期在中间正对着，往期斜在左边、下期预告斜在右边，带一点倒影。',
+ ask:'立体感是高级，还是花哨？一眼能看出中间这本最新吗？',
+ build(sec,top){
+  const st=h('div','cf');st.style.cssText=`top:${top}px;height:206px`;
+  const cw=112,y0=2,hc=ch(cw),its=ITEMS(),els=[];
+  its.forEach((is,i)=>{const d=h('div','cfi',is==='soon'?tz(cw,hc,nextLbl(),'NEXT','13',hotSoon()):cover(is,cw,''));d.dataset.i=i;st.appendChild(d);els.push(d)});
+  const c=h('div','cfcap','');c.style.top=(y0+hc+17)+'px';st.appendChild(c);
+  const capOf=i=>{const is=its[i];return is==='soon'?`<b>No.13 · ${TL.on?D().until:'JAN 2027'}</b><small>NEXT ISSUE · COMING SOON</small>`:`<b>No.${is.no} · ${is.rel&&TL.on?is.rel:is.date}</b><small>${is.title.toUpperCase()} · ${pad(is.n)} LOOKS</small>`};
+  let lastI=-1;
+  carousel(st,its.length,pos=>{
+    els.forEach((d,i)=>{const r=i-pos,a=Math.abs(r),s=Math.sign(r);
+      const dx=s*(Math.min(a,1)*112+Math.max(a-1,0)*30),dz=-Math.min(a,1)*95-Math.max(a-1,0)*40,ry=clamp(r*52,-60,60),sc=1-Math.min(a,1)*.25;
+      d.style.cssText=`left:${196.5-cw/2}px;top:${y0}px;transform:translateX(${dx}px) translateZ(${dz}px) rotateY(${ry}deg) scale(${sc});z-index:${20-Math.round(a*4)};opacity:${a>2.4?0:1}`});
+    const i=clamp(Math.round(pos),0,its.length-1);if(i!==lastI){lastI=i;c.innerHTML=capOf(i)}
+  },{init:2,px:84});
+  sec.appendChild(st);
+ }};
+
+/* ============ 6. fan / pile (draggable) ============ */
+S.s6={name:'叠放',sub:'左右拖动 · 一本压一本',H:BASE_H,
+ desc:'像一摞杂志在手里摊开：本期在最上面，往期一本本从左边斜出来，下期预告（磨砂）从右边探出来。左右拖动把一本本翻到最前面，点哪本哪本就到前面来。',
+ ask:'叠着放，是更像「刚放下一本新刊」，还是显得乱？',
+ build(sec,top){
+  const cw=124,c_h=ch(cw),y=6,its=ITEMS(),els=[];
+  const f=h('div','fan');f.style.cssText=`top:${top}px;height:214px`;
+  its.forEach((is,i)=>{const d=h('div','fi',is==='soon'?tz(cw,c_h,nextLbl(),'NEXT','13',hotSoon()):cover(is,cw,i===2?'':'mini'));d.dataset.i=i;f.appendChild(d);els.push(d)});
+  const c=h('div','cfcap','');c.style.top=(y+c_h+18)+'px';f.appendChild(c);
+  const capOf=i=>{const is=its[i];return is==='soon'?`<b>No.13 · ${TL.on?D().until:'JAN 2027'}</b>`:`<b>No.${is.no} · ${TL.on&&is.rel?is.rel:is.date}</b>`};
+  let lastI=-1;
+  carousel(f,its.length,pos=>{
+    els.forEach((d,i)=>{const r=i-pos,a=Math.abs(r);
+      d.style.cssText=`left:${196.5-cw/2}px;top:${y}px;transform-origin:50% 135%;transform:translateX(${clamp(r*22,-60,60)}px) rotate(${clamp(r*9,-28,28)}deg) scale(${1-Math.min(a,2)*.03});z-index:${20-Math.round(a*4)}`;
+      /* the cover content: show full detail only near the front */
+      const cvv=d.querySelector('.cv');if(cvv)cvv.classList.toggle('mini',a>.6)});
+    const i=clamp(Math.round(pos),0,its.length-1);if(i!==lastI){lastI=i;c.innerHTML=capOf(i)}
+  },{init:2,px:70});
+  sec.appendChild(f);
+ }};
+
+/* ============ 7. spread (page flip) ============ */
+function pageL(is,i){
+  if(is==='soon')return `<div class="pl soonl" style="--bl:${TL.on?D().bl:9}px"><div class="tzimgp" style="background-image:url(assets/look-seaflash-4.jpg)"></div><span class="k">NEXT ISSUE</span><div class="big52">13</div><div class="t" style="color:#151413;text-shadow:none;font-size:16px">Not yet<small style="color:#6a635b">${nextLbl()}</small></div></div>`;
+  const nw=is.cur&&newOn();
+  return `<div class="pl"><img class="big" src="assets/${is.cover}" style="object-position:50% ${is.ypos}%"><span class="k">${nw?'<b>NEW</b>':''}${relOf(is)}</span><div class="t">${is.title}<small>No.${is.no} · ${pad(is.n)} LOOKS</small></div></div>`;
+}
+function pageR(is){
+  if(is==='soon')return `<div class="pr soonp"><span class="k">COMING SOON</span><span class="no">13</span><div class="dt">${nextLbl()}</div><div class="ol2"><i></i><i></i><i></i></div><span class="go">· · ·</span></div>`;
+  return `<div class="pr"><span class="k">IN THIS ISSUE</span><span class="no">${is.no}</span><div class="dt">${is.date}</div><ol>${is.looks.map((l,j)=>`<li><b>0${j+1}</b><img src="assets/${l[0]}">${l[1]}</li>`).join('')}</ol><span class="go">${pad(is.n)} LOOKS →</span></div>`;
+}
+S.s7={name:'跨页',sub:'左右拖 / 点页面翻页',H:BASE_H,
+ desc:'不放封面，放翻开的第一个跨页：左页大图，右页是这一期的期号和「本期 Look」目录。目录放在杂志里面，不在杂志外面。拖动、或者点右页往后翻、点左页往前翻，翻到最后一页是下期预告。',
+ ask:'翻开的杂志，比封面更像杂志吗？还是看不出是「一期」？',
+ build(sec,top){
+  const its=ITEMS(),n=its.length;
+  const sp=h('div','sp');sp.style.top=top+'px';
+  sp.innerHTML=`<div class="pg1 base-l">${pageL(its[0])}</div><div class="pg1 base-r">${pageR(its[n-1])}</div>`;
+  const leaves=[];
+  for(let k=0;k<n-1;k++){const lf=h('div','lf',`<div class="fa">${pageR(its[k])}<div class="sh"></div></div><div class="fb">${pageL(its[k+1])}<div class="sh"></div></div>`);sp.appendChild(lf);leaves.push(lf)}
+  sp.insertAdjacentHTML('beforeend','<div class="gut"></div><span class="curl"></span>');
+  sec.appendChild(sp);
+  carousel(sp,n,pos=>{
+    leaves.forEach((lf,k)=>{const t=clamp(pos-k,0,1),ang=-180*t;
+      lf.style.transform=`rotateY(${ang}deg)`;lf.style.zIndex=ang<=-90?50+k:50+(n-k);
+      const fs=lf.querySelector('.fa .sh'),bs=lf.querySelector('.fb .sh');
+      fs.style.opacity=(Math.min(1,t*2)*.32).toFixed(3);bs.style.opacity=(Math.min(1,(1-t)*2)*.32).toFixed(3)});
+  },{init:2,px:130,onTap(i,e){const r=sp.getBoundingClientRect();const x=(e.clientX-r.left)/(SCALE||1);ACTIVE.go(Math.round(ACTIVE.pos)+(x>172.5?1:-1))}});
+ }};
+
+/* ============ 10. contact sheet / film strip ============ */
+S.s10={name:'联络表（底片条）',sub:'新 · 左右拖动 · 摄影师挑片',H:BASE_H,ownNew:true,
+ desc:'参考摄影师的联络表：每一期是底片条上的一格，编号 49、50、51。本周这格被红笔圈出来（NEW 就是这个圈，一开始会一笔画出来）；下期是还没曝光的一格，磨砂、只露编号。左右拖动像拉底片。',
+ ask:'有没有「摄影杂志、编辑挑片」的感觉？红笔圈会不会比色带/角标更有人情味？',
+ build(sec,top){
+  const cw=104,c_h=ch(cw),gap=14,step=cw+gap,m=20,sh=c_h+2*m,rowH=sh+22,lead=70;
+  const n=4,trkW=lead*2+n*step;
+  const t=rowEl(sec,top,rowH,trkW,lead+step*2+cw/2-196.5,true);
+  const film=h('div','film');film.style.cssText=`width:${trkW}px;height:${sh}px`;t.appendChild(film);
+  const its=ITEMS();
+  its.forEach((is,i)=>{
+    const x=lead+i*step;
+    put(t,x,m,is==='soon'?tz(cw,c_h,nextLbl(),'','13',hotSoon()):cover(is,cw,''),true);
+    const no=is==='soon'?13:is.no;
+    const f=h('span','fedge'+(is==='soon'?' dim':''),`▸ ${no} &nbsp; ${no}A`);f.style.cssText=`left:${x}px;top:11px`;t.appendChild(f);
+    cap(t,x,sh+9,is==='soon'?soonH():capH(is),is==='soon'?'soon'+(hotSoon()?' hot':''):'');
+  });
+  const x=lead+2*step;
+  if(newOn()){
+    t.insertAdjacentHTML('beforeend',`<svg class="pick" style="left:${x-17}px;top:${m-14}px" width="${cw+34}" height="${c_h+28}" viewBox="0 0 150 190"><path transform="rotate(-2 75 95)" d="M26 96 C16 44 52 12 98 14 C140 16 146 64 138 112 C130 158 96 176 56 170 C20 164 8 126 18 78 C23 52 40 34 66 24"/></svg><span class="picknew" style="left:${x+cw-30}px;top:1px">New!</span>`);
+  }
+ }};
+
+/* ============ 11. clothesline ============ */
+S.s11={name:'挂绳',sub:'新 · 左右拖动 · 封面夹在绳上',H:BASE_H,
+ desc:'参考暗房晾照片：封面一本本用夹子夹在一根绳上，拖动时它们会跟着晃。绳子到本期是实线，过了本期变虚线，下期预告（磨砂）挂在虚线上——「还没到的」一眼能看出来。没有刻度、没有标签。',
+ ask:'有没有「刚晾出来的新刊」的感觉？晃动是好玩还是干扰？实线变虚线能不能看出时间？',
+ build(sec,top){
+  const cw=112,c_h=ch(cw),gap=24,step=cw+gap,lead=60,rowH=14+c_h+36,n=4;
+  const trkW=lead*2+n*step;
+  const t=rowEl(sec,top,rowH,trkW,lead+step*2+cw/2-196.5,true);
+  const its=ITEMS(),xs=its.map((_,i)=>lead+i*step);
+  const w1=h('div','wirel');w1.style.cssText=`width:${xs[2]+cw/2}px`;t.appendChild(w1);
+  const w2=h('div','wirel dash');w2.style.cssText=`left:${xs[2]+cw/2}px;width:${trkW-xs[2]-cw/2}px`;t.appendChild(w2);
+  const rest=[-1.6,1.2,-.8,2.0],hs=[];
+  its.forEach((is,i)=>{
+    const g=h('div','hang sn',`<div class="peg"></div><div class="cvw">${is==='soon'?tz(cw,c_h,nextLbl(),'','13',hotSoon()):cover(is,cw,'')}</div>`);
+    g.style.cssText=`left:${xs[i]}px;width:${cw}px;height:${c_h+14}px;transform:rotate(${rest[i]}deg)`;t.appendChild(g);
+    hs.push({el:g,rest:rest[i],a:rest[i],w:0,k:.04+.006*i});
+    const c=h('div','wcap'+(is==='soon'?' soon'+(hotSoon()?' hot':''):''),is==='soon'?soonH():capH(is));c.style.cssText=`left:${xs[i]}px;top:${14+c_h+12}px`;t.appendChild(c);
+  });
+  /* pendulum: scroll velocity pushes the covers */
+  const row=t.parentElement;let last=row.scrollLeft,lt=performance.now(),run=false,pv=0;
+  const loop=now=>{const dt=Math.max(1,Math.min(40,now-lt));lt=now;const sl=row.scrollLeft,v=(sl-last)/dt;last=sl;pv=.6*pv+.4*v;let act=Math.abs(pv)>.01;
+    hs.forEach(o=>{o.w+=(-pv*.5-(o.a-o.rest)*o.k)*(dt/16);o.w*=Math.pow(.93,dt/16);o.a=clamp(o.a+o.w*(dt/16),-16,16);if(Math.abs(o.w)>.01||Math.abs(o.a-o.rest)>.05)act=true;o.el.style.transform=`rotate(${o.a.toFixed(2)}deg)`});
+    if(act)requestAnimationFrame(loop);else run=false};
+  const kick=()=>{if(!run){run=true;lt=performance.now();requestAnimationFrame(loop)}};
+  row.addEventListener('scroll',kick);PEND={kick};
+ }};
+
+/* ---------- shell ---------- */
+const ORDER=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+const GROUP={s1:'对照',s2:'封面铺满 · 一排拖动',s5:'会动的摆法',s8:'换封面样式',s10:'新增 · 学别人的杂志'};
+const NEWS=[['band','色带'],['corner','折角'],['ribbon','书签'],['dim','压暗往期'],['big','大字 New.']];
+const DAYK=[['mon','周一·上新日'],['wed','周三·看过了'],['sun','周日·最后一天']];
+const pg=document.getElementById('pg'),home=document.getElementById('home'),ttl=document.getElementById('ttl'),tmeta=document.getElementById('tmeta'),sec=document.getElementById('sec');
+let CUR=null;
+const T0=666;
+function render(v){
+  CUR=v;const sc=S[v];sec.innerHTML='';ACTIVE=null;PEND=null;
+  const Hh=sc.H||BASE_H;
+  home.style.height=(1000+Math.max(0,Hh-BASE_H))+'px';
+  home.style.backgroundImage=`url(assets/${sc.real?'real':'home'}-full.png)`;
+  ttl.style.display=sc.real?'none':'block';ttl.style.top=(T0+2)+'px';
+  tmeta.style.display=(sc.real||!TL.on)?'none':'flex';tmeta.style.top=(T0+9)+'px';tmeta.innerHTML=D().meta;
+  FN=!!sc.forceNew;OWN=!!sc.ownNew;
+  sc.build(sec,T0+40);
+  document.querySelectorAll('#tabs button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  panel();
+}
+function panel(){
+  const sc=S[CUR],n=document.getElementById('notes');
+  const seg=(items,cur,attr)=>items.map(([k,l])=>`<button class="${String(k)===String(cur)?'on':''}" data-${attr}="${k}">${l}</button>`).join('');
+  n.innerHTML=`<h3>${ORDER.indexOf(CUR)+1}　${sc.name}</h3><p>${sc.desc}</p><p><span class="k">想看用户什么反应：</span>${sc.ask}</p>
+  <div class="ctl"><div class="k">时效层 <span style="font-weight:400;color:#8a8279">（我的建议，待确认）</span></div>
+   <div class="row2">${seg([[1,'开'],[0,'关']],TL.on?1:0,'tl')}</div>
+   <div class="k">今天是……</div><div class="row2">${seg(DAYK,TL.day,'day')}</div>
+   <div style="color:#8a8279;margin-bottom:6px">${D().name}</div>
+   <div class="k">NEW 写法</div><div class="row2">${seg(NEWS,TL.style,'new')}</div>
+   <div class="row2"><button data-act="replay">重播上新动画</button></div>
+   <div class="k">看的位置</div><div class="row2"><button data-act="top">刚打开</button><button data-act="bottom">滑到底</button></div></div>
+  <p><span class="k">Trendy 这一块的高度：</span>约 ${sc.H||BASE_H}pt（现在原型是 ${BASE_H}pt）</p>
+  <p style="color:#8a8279">第一屏是原型最新首页的截图。页面可以上下滑（滚轮、触控板，或按住空白处拖）。期号、日期、主题、下期预告都是示例数据；点封面暂时没有反应，只演摆法。</p>`;
+}
+document.getElementById('notes').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tl!=null){TL.on=d.tl==='1';if(TL.on)q.delete('nol');else q.set('nol','1')}
+  if(d.day){TL.day=d.day;q.set('day',d.day)}
+  if(d.new){TL.style=d.new;q.set('new',d.new)}
+  if(d.act==='top'){pg.scrollTo({top:0,behavior:'smooth'});return}
+  if(d.act==='bottom'){pg.scrollTo({top:pg.scrollHeight,behavior:'smooth'});return}
+  history.replaceState(null,'','?'+q.toString());
+  const st=pg.scrollTop;render(CUR);pg.scrollTop=st;
+});
+function buildTabs(){
+  const t=document.getElementById('tabs');t.innerHTML='<h4>首页摆放方案 · 可交互</h4>';
+  ORDER.forEach((v,i)=>{
+    if(GROUP[v]){t.appendChild(h('div','grp',GROUP[v]))}
+    const b=h('button','',`<b>${i+1}　${S[v].name}</b><small>${S[v].sub}</small>`);b.dataset.v=v;
+    b.onclick=()=>{q.set('v',v);history.replaceState(null,'','?'+q.toString());const st=pg.scrollTop;render(v);pg.scrollTop=st};t.appendChild(b);
+  });
+}
+function fit(){const k=Math.min(1,(innerHeight-28)/852);SCALE=k;const f=document.getElementById('fit');f.style.transform=`scale(${k})`;f.style.marginBottom=(-(852*(1-k)))+'px'}
+if(!BAREM){addEventListener('resize',fit);fit()}
+/* mouse: drag empty space to scroll the page; arrow keys turn the active carousel */
+(function(){let on=false,sy=0,ss=0;
+  pg.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||e.target.closest('.hx'))return;on=true;sy=e.clientY;ss=pg.scrollTop});
+  addEventListener('pointermove',e=>{if(on)pg.scrollTop=ss-(e.clientY-sy)/(SCALE||1)});
+  addEventListener('pointerup',()=>on=false);
+  addEventListener('keydown',e=>{if(!ACTIVE)return;if(e.key==='ArrowLeft'){ACTIVE.go(Math.round(ACTIVE.pos)-1)}if(e.key==='ArrowRight'){ACTIVE.go(Math.round(ACTIVE.pos)+1)}});
+})();
+window.render=render;window.TL=TL;
+Promise.all(["800 100px 'Playfair Display'","italic 400 40px 'Playfair Display'","italic 700 20px 'Playfair Display'","400 100px 'Anton'","600 100px 'Cinzel'","500 20px 'DM Sans'","700 10px 'DM Sans'","400 16px 'Playfair Display'"].map(f=>document.fonts.load(f))).then(()=>document.fonts.ready).then(()=>{
+  measure();buildTabs();render(q.get('v')||'s2');
+  if(q.get('scroll'))pg.scrollTop=+q.get('scroll');
+  window.__ready=true;
+});
+
+</script>
+</body>
+</html>

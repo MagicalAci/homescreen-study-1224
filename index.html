@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Home screen</title>
+<style>
+:root{--ink:#151413;--mut:#6f675f;--bg:#ece7e0;--card:#faf7f2;--ln:#d8d0c6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'PingFang SC','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased}
+#app{max-width:560px;margin:0 auto;padding:22px 12px 70px}
+h1{font-size:20px;line-height:1.4;margin-bottom:10px}
+h2{font-size:16px;margin:20px 0 6px}
+p{margin-bottom:10px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px 16px 6px;margin-bottom:16px}
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:12px 24px;font-weight:600}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.qn{font-weight:600;margin:18px 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);color:var(--ink)}
+.opt.on{background:var(--ink);color:#fff;box-shadow:none}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick .opt{border-radius:12px;padding:6px;text-align:center;font-size:13px;line-height:1.3}
+.pick .opt img{display:block;width:100%;border-radius:8px;margin-bottom:5px;background:#e6e2df}
+.pick .opt.no{display:grid;place-items:center;min-height:72px}
+.dsc{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.dsc img{width:96px;flex:none;border-radius:8px}
+.dsc div{flex:1}.dsc b{display:block;font-size:14px;margin-bottom:3px}
+/* viewer */
+.vw{position:relative;margin:6px auto 12px;overflow:hidden;border-radius:18px;background:#e6e2df;box-shadow:0 8px 28px rgba(21,20,19,.18);touch-action:pan-y}
+.fr{position:absolute;left:0;width:393px;height:852px;transform-origin:0 0}
+.fr iframe{position:absolute;left:0;top:0;width:393px;height:852px;border:0;visibility:hidden;pointer-events:none;background:#e6e2df}
+.fr iframe.on{visibility:visible;pointer-events:auto}
+#mag{position:fixed;inset:0;z-index:50;background:rgba(21,20,19,.62);display:grid;place-items:center}
+#mag .mw{position:relative;overflow:hidden;border-radius:22px;background:#e6e2df;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+#mag iframe{position:absolute;left:0;top:0;width:393px;height:852px;border:0;transform-origin:0 0}
+.ld{position:absolute;inset:0;display:grid;place-items:center;background:#e6e2df;color:var(--mut);font-size:14px;z-index:3}
+.sw{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.sw button{flex:1 1 0;min-width:90px;max-width:170px;padding:11px 8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);font-weight:600;font-size:15px}
+.sw button.on{background:var(--ink);color:#fff;box-shadow:none}
+.hint{text-align:center;color:var(--mut);font-size:13px;min-height:20px;margin-bottom:8px}
+.ctr{text-align:center}
+ul.bul{margin:0 0 10px 18px}ul.bul li{margin-bottom:10px}#app p ul{margin:6px 0 10px 20px}#app p ul li{margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:14px;background:#fff}
+th,td{border:1px solid var(--ln);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f3eee7}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:#fff3e0;border:1px solid #f0cf9b;border-radius:8px;padding:10px 12px;margin:8px 0 14px;font-size:14px}
+.quote{border-left:3px solid var(--ln);padding:2px 0 2px 10px;margin:4px 0;color:#3a3530;font-size:14px}
+body.adm #app{max-width:900px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================= 配置：改题目 / 改语言只动这一段 ================= */
+const q=new URLSearchParams(location.search);
+const UT=q.has('ut');                         /* ?ut=1：放进 UserTesting 用，只显示可切换的首页，没有页内题目和记录 */
+const LANG=q.get('lang')||(UT?'en':'zh');     /* ?lang=en|zh */
+const FULL=q.has('full');                     /* ?full=1：显示整个手机首页（默认只露 Trendy 那一块） */
+const MINMS=(+(q.get('min')||6))*1000;        /* 每种至少玩几秒才能点「玩完了」 */
+const KEY='og_study_exp_v2';
+const ALL={
+ c:{v:'sA',  img:'assets/v-card.png', name:{en:'Colour cards',zh:'彩色卡片'}},
+ f:{v:'s5',  img:'assets/v-flow.png', name:{en:'Carousel',    zh:'轮播'}},
+ r:{v:'s2',  img:'assets/v-row.png',  name:{en:'Cover row',   zh:'封面一排'}},
+ l:{v:'s11', img:'assets/v-rope.png', name:{en:'Clothesline', zh:'挂绳'}},
+ u:{v:'s8',  img:'assets/v-mast.png', name:{en:'Logo covers', zh:'统一刊头'}},
+ p:{v:'s9',  img:'assets/v-print.png',name:{en:'Framed covers',zh:'白边封面'}}};
+const SET=(q.get('set')||'cfr').split('').filter((k,i,a)=>ALL[k]&&a.indexOf(k)===i);   /* ?set=cfrl 加挂绳；u 统一刊头、p 白边封面；顺序无所谓 */
+const OPEN=q.get('open')!=='0';               /* 点封面会打开杂志（默认开）；?open=0 关掉 */
+const TOC=q.get('toc')||'none';               /* 打开的杂志用哪种目录条件：none（现状，全屏浏览）、strip、st、scroll、dive、album */
+const WHY=['color','photo','layout','motion','text','other'];
+const L={
+en:{
+ title:'Home screen',
+ welcome:"Thanks for taking part. You'll try a few versions of the same screen in a photo-editing app and tell us your first impressions and thoughts. Your feedback will help us improve the design. There are no right or wrong answers. Please think out loud as you go. It takes about 12 minutes.",
+ introH:'OutGlow is a photo-editing app. Here is what it does.',
+ bullets:[['Any mood, one tap','Pick a look and your photo takes on that mood, with the lighting, colour and grain all at once.'],['A new issue every month','Looks come in monthly magazine issues, so there is always something new to try.']],
+ priv:'No name, phone number or email is collected. Your answers stay on this device until you hand it back.',
+ start:'Start',
+ exTitle:'Try each version',
+ exText:'This is the home screen of the app you just read about. The "Trendy" part has a few versions. Use the buttons below to switch between them. As you open each version, tell us out loud what you notice first and what you think this part of the app is for. Then play with it the way you would if it were your own app: swipe, drag and tap. Tap the cover of the current issue to open the magazine and look through it. Each page inside is a Style effect: a one-tap look you can put on a photo. When you have done this with every version, tap the button below.',
+ noOpen:' Tapping a cover does not open the magazine in this demo.',
+ utText:'Switch between the versions with the buttons below.',
+ loading:'Loading…',
+ done:"I've tried them all",
+ doneHint:'Try each version for a few seconds first.',
+ qTitle:'A few questions',
+ qHint:'Go with your first thought.',
+ q2:'Of these three versions, which one looks most appealing to you?',
+ q3:'What makes it appealing? Select all that apply.',
+ why:{color:'The colours',photo:'The photos',layout:'The layout',motion:'The way it moves when I swipe',text:'The names and text',other:'Something else'},
+ whyOther:'Tell us',
+ q4:'Which version feels most like flipping through a magazine?',
+ q5:'Which version makes the app feel the most trendy?',
+ q6:'A new issue of looks comes out every month. Which version makes that clearest, so you can tell at a glance which issue is the newest?',
+ next:'Next',
+ diffTitle:'How the versions differ',
+ diffText:n=>`Here is how the three versions differ.<ul><li><b>${n.c}</b>: each issue is a card in its own colour.</li><li><b>${n.f}</b>: the covers sit in a carousel that you swipe through, with the current issue in the middle.</li><li><b>${n.r}</b>: full covers, all the same size, side by side in a row.</li></ul>Go back and try each one again with this in mind: swipe, drag and tap. When you are done, tap the button below.`,
+ q7:'Now that you know how they differ, which one do you think is best overall?',
+ q8:'For each version, tell us one thing you like and one thing you would change.',
+ like:'One thing you like',
+ chg:'One thing you would change',
+ finish:'Finish',
+ thanks:'Thank you, that is everything. Please hand this device back.',
+ dl:'Download my answers (JSON)',
+ nextP:'Next participant'},
+zh:{
+ title:'手机首页',
+ welcome:'感谢参加。接下来你会试玩一个修图 App 里同一个页面的几个版本，并告诉我们你的第一印象和想法，你的反馈会帮助我们把方案做得更好。没有对错之分。请边看边把想法说出来。大约 12 分钟。',
+ introH:'OutGlow 是一个修图 App，它能做这些：',
+ bullets:[['Any mood, one tap（一键换氛围）','选一个效果，照片一次就换上那种氛围，光线、色彩、颗粒感一起变。'],['A new issue every month（每月一期）','效果按每月一期的杂志来出，总有新的可以试。']],
+ priv:'不收集姓名、手机号、邮箱。答案只保存在这台设备上，最后由你交给主持人。',
+ start:'开始',
+ exTitle:'每个版本都玩一玩',
+ exText:'这是你刚才读到的那个 App 的首页。其中「Trendy」这一块有几个版本。用下面的按钮在它们之间切换。每打开一个版本，先大声说出你最先注意到什么，以及你觉得这一块是做什么用的。然后像是你自己的 App 那样玩一玩：滑一滑、拖一拖、点一点。点当期的封面可以打开杂志，翻翻里面的内容。里面的每一页都是一个 Style 效果：一键就能套在照片上的一种氛围。每个版本都这样玩过之后，点下面的按钮。',
+ noOpen:'这个演示里点封面不会打开杂志。',
+ utText:'用下面的按钮在几个版本之间切换。',
+ loading:'加载中…',
+ done:'都玩过了',
+ doneHint:'每个版本先玩几秒。',
+ qTitle:'几个问题',
+ qHint:'凭第一感觉答。',
+ q2:'这三个版本里，哪个看起来最吸引你？',
+ q3:'是什么让它吸引你？可多选。',
+ why:{color:'颜色',photo:'照片',layout:'排版',motion:'滑动时的动感',text:'名字和文字',other:'其他'},
+ whyOther:'说说是什么',
+ q4:'哪个版本最像在翻一本杂志？',
+ q5:'哪个版本最让你觉得这个 App 很新潮？',
+ q6:'每个月会出一期新的效果。哪个版本最能让你明确感觉到这一点，一眼就看出哪一期是最新的？',
+ next:'下一步',
+ diffTitle:'三个版本的区别',
+ diffText:n=>`这三个版本的区别是这样的：<ul><li><b>${n.c}</b>：每一期是一张自己颜色的卡片。</li><li><b>${n.f}</b>：封面排成一圈可以滑动的轮播，当期在中间。</li><li><b>${n.r}</b>：完整的封面，一样大，并排成一行。</li></ul>请带着这个再回去把每个版本试一遍：滑一滑、拖一拖、点一点。试完点下面的按钮。`,
+ q7:'现在你知道区别了，整体上你觉得哪个最好？',
+ q8:'每个版本，说一个你喜欢的地方，和一个你想改的地方。',
+ like:'喜欢的一点',
+ chg:'想改的一点',
+ finish:'完成',
+ thanks:'谢谢，已经答完了。请把这台设备交回给主持人。',
+ dl:'下载我的答案 (JSON)',
+ nextP:'下一位参与者'}};
+const T=L[LANG]||L.en;
+const nm=id=>ALL[id].name[LANG]||ALL[id].name.en;
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const upsert=p=>{const a=load(),i=a.findIndex(x=>x.id===p.id);if(i>=0)a[i]=p;else a.push(p);localStorage.setItem(KEY,JSON.stringify(a))};
+const dl=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+/* ================= 参与者 ================= */
+let P=null,ORD=[],PER={},CUR=null,T0=0,TSTART=0,TICK=0,READY=0,PH=1,BASE={};
+function newP(){
+  const all=load(),cnt={};SET.forEach(k=>cnt[k]=0);all.forEach(p=>{if(cnt[p.first]!=null)cnt[p.first]++});
+  /* 第一个看到的版本：已经当过「第一个」最少的那个（轮着来），其余随机 */
+  const first=shuffle(SET).sort((a,b)=>cnt[a]-cnt[b])[0];
+  ORD=[first].concat(shuffle(SET.filter(k=>k!==first)));
+  PER={};SET.forEach(k=>PER[k]={ms:0,taps:0,drags:0,visits:0});
+  P={id:'P'+String(all.length+1).padStart(2,'0')+'-'+Math.random().toString(16).slice(2,5),ts:new Date().toISOString(),lang:LANG,set:SET.join(''),order:ORD.slice(),first,per:PER,sw:[],ans:null,done:false};
+}
+function screenIntro(){
+  newP();
+  app.innerHTML=`<h1>${T.title}</h1><p>${T.welcome}</p>
+  <div class="card"><h2 style="margin-top:0">${T.introH}</h2><ul class="bul">${T.bullets.map(([a,b])=>`<li><b>${esc(a)}</b><br>${esc(b)}</li>`).join('')}</ul></div>
+  <p class="mut">${T.priv}</p>
+  <button class="btn" id="go">${T.start}</button>`;
+  $('#go').onclick=()=>{upsert(P);screenExplore(1)};
+}
+
+/* ================= 切换体验 ================= */
+function screenExplore(ph){
+  PH=ph||1;BASE={};SET.forEach(k=>BASE[k]=PER[k].ms);
+  const W=Math.min(innerWidth-24,FULL?420:460),s=W/393,y0=FULL?0:504,H=(852-y0)*s;
+  const nmAll={};Object.keys(ALL).forEach(k=>nmAll[k]=nm(k));
+  app.innerHTML=`${UT?'':`<h1>${PH===2?T.diffTitle:T.exTitle}</h1>`}<p${UT?' class="mut"':' style="font-size:15px"'}>${UT?T.utText:(PH===2?T.diffText(nmAll):T.exText+(OPEN?'':T.noOpen))}</p>
+  <div class="vw" id="vw" style="width:${W}px;height:${H}px"><div class="fr" style="top:${-y0*s}px;transform:scale(${s})">${ORD.map(k=>`<iframe data-k="${k}" src="cover/index.html?v=${ALL[k].v}&bare=1&nol=1" title="${esc(nm(k))}"></iframe>`).join('')}</div><div class="ld" id="ld">${T.loading}</div></div>
+  <div class="sw" id="sw">${ORD.map(k=>`<button data-k="${k}">${esc(nm(k))}</button>`).join('')}</div>
+  ${UT?'':`<div class="hint" id="hint"></div><div class="ctr"><button class="btn" id="dn" disabled>${T.done}</button></div>`}`;
+  READY=0;CUR=null;TSTART=performance.now();
+  app.querySelectorAll('iframe').forEach(f=>{
+    const k=f.dataset.k;
+    const go=()=>{const w=f.contentWindow;if(!w||!w.__ready){setTimeout(go,150);return}hook(f,k);if(++READY===ORD.length){$('#ld').remove();show(ORD[0])}};
+    f.addEventListener('load',go);
+  });
+  $('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&READY===ORD.length)show(b.dataset.k)});
+  if(!UT){
+    TICK=setInterval(()=>{
+      const now=performance.now(),ok=ORD.every(k=>PER[k].ms-BASE[k]+(CUR===k&&!MAG?now-T0:0)>=MINMS);
+      const dn=$('#dn');if(!dn){clearInterval(TICK);return}
+      dn.disabled=!ok;$('#hint').textContent=ok?'':T.doneHint},400);
+    $('#dn').onclick=()=>{clearInterval(TICK);stop();CUR=null;document.removeEventListener('visibilitychange',vis);const ms=Math.round(performance.now()-TSTART);if(PH===1){P.ph1Ms=ms;P.per=PER;upsert(P);screenQ1()}else{P.ph2Ms=ms;P.per=PER;upsert(P);screenQ2()}};
+    document.addEventListener('visibilitychange',vis);
+  }
+}
+function vis(){if(document.hidden)stop();else if(CUR&&!MAG)T0=performance.now()}
+function stop(){if(CUR&&T0){PER[CUR].ms+=Math.round(performance.now()-T0);T0=0}}
+/* 点封面 → 打开杂志（目录页 mag/，条件由 ?toc= 定），杂志里的 X 回到首页 */
+let MAG=null,MT0=0;
+function openMag(k){
+  if(MAG)return;
+  stop();PER[k].opens=(PER[k].opens||0)+1;MT0=performance.now();
+  const ms=Math.min((innerWidth-16)/393,(innerHeight-16)/852),w=Math.round(393*ms),h=Math.round(852*ms);
+  const el=document.createElement('div');el.id='mag';
+  el.innerHTML=`<div class="mw" style="width:${w}px;height:${h}px"><iframe src="mag/index.html?c=${encodeURIComponent(TOC)}&bare=1&embed=1" title="Magazine" style="transform:scale(${ms})"></iframe></div>`;
+  document.body.appendChild(el);MAG={el,k};
+}
+function closeMag(){
+  if(!MAG)return;const k=MAG.k;
+  PER[k].magMs=(PER[k].magMs||0)+Math.round(performance.now()-MT0);
+  MAG.el.remove();MAG=null;
+  if(CUR===k&&!document.hidden)T0=performance.now();
+}
+addEventListener('message',e=>{if(MAG&&e.data&&e.data.og==='close-mag'&&e.source===MAG.el.querySelector('iframe').contentWindow)closeMag()});
+function show(k){
+  stop();
+  if(k!==CUR){PER[k].visits++;P&&P.sw.push({t:Math.round(performance.now()-TSTART),to:k,ph:PH})}
+  CUR=k;T0=performance.now();
+  app.querySelectorAll('iframe').forEach(f=>f.classList.toggle('on',f.dataset.k===k));
+  app.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+}
+function hook(f,k){
+  const d=f.contentDocument,pg=d.getElementById('pg');
+  if(!FULL){pg.scrollTop=148;pg.style.overflowY='hidden'}
+  let st=null;
+  d.addEventListener('pointerdown',e=>{if(CUR!==k||MAG)return;st={x:e.clientX,y:e.clientY,m:0,t:e.target}},true);
+  d.addEventListener('pointermove',e=>{if(st)st.m=Math.max(st.m,Math.hypot(e.clientX-st.x,e.clientY-st.y))},true);
+  const up=()=>{if(!st)return;const tap=st.m<=8,c=st.t&&st.t.closest&&st.t.closest('.cv');st=null;PER[k][tap?'taps':'drags']++;
+    if(!tap||!OPEN||!c)return;
+    /* 轮播里点两侧的封面只是把它拉到中间，只有点中间那本才打开 */
+    if(ALL[k].v==='s5'){const r=c.getBoundingClientRect();if(Math.abs(r.left+r.width/2-196.5)>45)return}
+    openMag(k)};
+  d.addEventListener('pointerup',up,true);d.addEventListener('pointercancel',up,true);
+}
+
+/* ================= 问题 ================= */
+const pickHTML=key=>`<div class="pick" data-a="${key}">${ORD.map(k=>`<button class="opt" data-v="${k}"><img src="${ALL[k].img}" alt="">${esc(nm(k))}</button>`).join('')}</div>`;
+const bindPick=(A,upd)=>app.querySelectorAll('.pick').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');A[g.dataset.a]=b.dataset.v;upd()}));
+/* 第 2–6 题：还没告诉他三个版本的区别 */
+function screenQ1(){
+  const A={},W=new Set();
+  app.innerHTML=`<h1>${T.qTitle}</h1><p class="mut">${T.qHint}</p>
+  <div class="qn">${T.q2}</div>${pickHTML('appeal')}
+  <div class="qn">${T.q3}</div><div class="opts" id="why">${WHY.map(k=>`<button class="opt" data-v="${k}">${esc(T.why[k])}</button>`).join('')}</div>
+  <textarea id="wo" placeholder="${esc(T.whyOther)}" style="display:none;margin-top:8px"></textarea>
+  <div class="qn">${T.q4}</div>${pickHTML('magazine')}
+  <div class="qn">${T.q5}</div>${pickHTML('trendy')}
+  <div class="qn">${T.q6}</div>${pickHTML('fresh')}
+  <p></p><button class="btn" id="nx" disabled>${T.next}</button>`;
+  const need=['appeal','magazine','trendy','fresh'],upd=()=>{$('#nx').disabled=!(need.every(k=>A[k])&&W.size)};
+  bindPick(A,upd);
+  $('#why').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const v=b.dataset.v;if(W.has(v)){W.delete(v);b.classList.remove('on')}else{W.add(v);b.classList.add('on')}$('#wo').style.display=W.has('other')?'block':'none';upd()});
+  $('#nx').onclick=()=>{P.ans=Object.assign({},A,{why:WHY.filter(k=>W.has(k)),whyOther:W.has('other')?$('#wo').value.trim():''});upsert(P);screenExplore(2)};
+  window.scrollTo(0,0);
+}
+/* 揭晓区别、再试一遍之后：第 7、8 题 */
+function screenQ2(){
+  const A={};
+  app.innerHTML=`<h1>${T.qTitle}</h1><p class="mut">${T.qHint}</p>
+  <div class="qn">${T.q7}</div>${pickHTML('best')}
+  <div class="qn">${T.q8}</div>${ORD.map(k=>`<div class="dsc"><img src="${ALL[k].img}" alt=""><div><b>${esc(nm(k))}</b><div class="mut">${T.like}</div><textarea data-l="${k}"></textarea><div class="mut" style="margin-top:6px">${T.chg}</div><textarea data-c="${k}"></textarea></div></div>`).join('')}
+  <p></p><button class="btn" id="fin" disabled>${T.finish}</button>`;
+  bindPick(A,()=>{$('#fin').disabled=!A.best});
+  $('#fin').onclick=()=>{
+    const like={},chg={};app.querySelectorAll('[data-l]').forEach(t=>like[t.dataset.l]=t.value.trim());app.querySelectorAll('[data-c]').forEach(t=>chg[t.dataset.c]=t.value.trim());
+    P.ans=Object.assign({},P.ans,A,{like,chg});P.per=PER;P.done=true;upsert(P);screenDone()};
+  window.scrollTo(0,0);
+}
+function screenDone(){
+  app.innerHTML=`<h1>${T.thanks}</h1><p></p><button class="btn ghost" id="dl">${T.dl}</button> <button class="btn" id="np">${T.nextP}</button>`;
+  $('#dl').onclick=()=>dl(P.id+'.json',JSON.stringify(P,null,1),'application/json');
+  $('#np').onclick=()=>{location.reload()};
+  window.scrollTo(0,0);
+}
+
+/* ================= 主持人汇总 ?admin=1（中文） ================= */
+function admin(){
+  document.body.classList.add('adm');
+  const cn=id=>ALL[id].name.zh,WZ=L.zh.why;
+  const QS=[['appeal','最吸引'],['magazine','最像翻杂志'],['trendy','最新潮'],['fresh','最能看出每月更新、哪期最新'],['best','知道区别后整体最好']];
+  const run=()=>{
+    const all=load(),D=all.filter(p=>p.done),X=all.filter(p=>p.per&&p.sw&&p.sw.length);
+    const ids=Object.keys(ALL).filter(k=>X.some(p=>p.per[k]));
+    const pct=(n,N)=>N?Math.round(n/N*100)+'%':'-';
+    const avg=(a,f)=>{const v=a.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?(v.reduce((x,y)=>x+y,0)/v.length):null};
+    const f1=x=>x==null?'-':x.toFixed(1);
+    const cnt=(key,id)=>D.filter(p=>p.ans&&p.ans[key]===id).length;
+    const lastOf=p=>p.sw&&p.sw.length?p.sw[p.sw.length-1].to:null;
+    const changed=D.filter(p=>p.ans&&p.ans.appeal&&p.ans.best&&p.ans.appeal!==p.ans.best).length;
+    const quotes=(label,get)=>`<p><b>${label}</b></p>${D.map(p=>{const t=get(p);return t?`<div class="quote">${esc(p.id)}：${t}</div>`:''}).join('')||'<div class="quote">-</div>'}`;
+    app.innerHTML=`<h1>主持人汇总</h1><p>本机 ${all.length} 位，玩过 ${X.length} 位，答完 ${D.length} 位。样本很小，只看方向和原话，不当统计结论。</p>
+    <p><label class="btn ghost" style="display:inline-block">导入 JSON（可多选）<input id="imp" type="file" accept=".json" multiple hidden></label> <button class="btn ghost" id="csv">导出 CSV</button> <button class="btn ghost" id="jall">导出全部 JSON</button> <button class="btn ghost" id="clr">清空本机数据</button></p>
+    <h2>一、他们怎么玩的（自动记录，两轮合计）</h2>
+    <table><tr><th>版本</th><th class="n">玩过</th><th class="n">平均玩了(秒)</th><th class="n">平均拖/滑</th><th class="n">平均点</th><th class="n">平均点开杂志(次)</th><th class="n">杂志里平均待(秒)</th><th class="n">平均看几次(进入次数)</th><th class="n">第一个看的</th><th class="n">最后停在</th></tr>
+    ${ids.map(k=>{const R=X.filter(p=>p.per[k]);return `<tr><td>${cn(k)}</td><td class="n">${R.length}</td><td class="n">${f1(avg(R,p=>p.per[k].ms/1000))}</td><td class="n">${f1(avg(R,p=>p.per[k].drags))}</td><td class="n">${f1(avg(R,p=>p.per[k].taps))}</td><td class="n">${f1(avg(R,p=>p.per[k].opens||0))}</td><td class="n">${f1(avg(R,p=>(p.per[k].magMs||0)/1000))}</td><td class="n">${f1(avg(R,p=>p.per[k].visits))}</td><td class="n">${X.filter(p=>p.first===k).length}</td><td class="n">${X.filter(p=>lastOf(p)===k).length}</td></tr>`}).join('')}</table>
+    <p class="mut">玩得久、拖得多，可能是喜欢，也可能是没弄懂怎么玩，要和原话一起看。「第一个看的」是轮着来的，人数应该差不多。切换平均 ${f1(avg(X,p=>p.sw.length))} 次。</p>
+    <h2>二、他们选的（${D.length} 人）</h2>
+    <table><tr><th>版本</th>${QS.map(([,t])=>`<th class="n">${t}</th>`).join('')}</tr>
+    ${ids.map(k=>`<tr><td>${cn(k)}</td>${QS.map(([a])=>`<td class="n">${cnt(a,k)}（${pct(cnt(a,k),D.length)}）</td>`).join('')}</tr>`).join('')}</table>
+    <div class="warn">三选一时，没有差别的话每个约占 1/3。样本小，只看明显偏向的（比如一个占一半以上），其余看原话。听到区别之后，「整体最好」和「最吸引」不一样的有 ${changed} 人（共 ${D.length} 人）。几项指向不同的版本就如实写，取舍你定。</div>
+    <h2>三、吸引他们的点（多选）</h2>
+    <table><tr><th>点</th><th class="n">选了的人数</th>${ids.map(k=>`<th class="n">其中选「${cn(k)}」最吸引的</th>`).join('')}</tr>
+    ${WHY.map(w=>{const R=D.filter(p=>p.ans&&(p.ans.why||[]).includes(w));return `<tr><td>${WZ[w]}</td><td class="n">${R.length}（${pct(R.length,D.length)}）</td>${ids.map(k=>`<td class="n">${R.filter(p=>p.ans.appeal===k).length}</td>`).join('')}</tr>`}).join('')}</table>
+    ${quotes('选了「其他」，写的是',p=>p.ans&&p.ans.whyOther?esc(p.ans.whyOther):'')}
+    <h2>四、原话</h2>
+    ${ids.map(k=>`<p><b>${cn(k)}：喜欢的一点</b></p>${D.map(p=>p.ans&&p.ans.like&&p.ans.like[k]?`<div class="quote">${esc(p.id)}：${esc(p.ans.like[k])}</div>`:'').join('')||'<div class="quote">-</div>'}<p><b>${cn(k)}：想改的一点</b></p>${D.map(p=>p.ans&&p.ans.chg&&p.ans.chg[k]?`<div class="quote">${esc(p.id)}：${esc(p.ans.chg[k])}</div>`:'').join('')||'<div class="quote">-</div>'}`).join('')}
+    <p class="mut">第一印象、「最先注意到什么」「觉得这一块是做什么的」是边玩边说的，页面不记录，由主持人记或看录屏。</p>`;
+    $('#imp').onchange=async e=>{for(const f of e.target.files){try{const j=JSON.parse(await f.text());(Array.isArray(j)?j:[j]).forEach(upsert)}catch(_){alert('不是有效的 JSON：'+f.name)}}run()};
+    $('#jall').onclick=()=>dl('og_study_exp_all.json',JSON.stringify(load(),null,1),'application/json');
+    $('#clr').onclick=()=>{if(confirm('清空本机保存的所有记录？'))localStorage.removeItem(KEY),run()};
+    $('#csv').onclick=()=>{
+      const K=Object.keys(ALL),cols=['id','ts','lang','order','first','last','switches','ph1Ms','ph2Ms'];
+      K.forEach(k=>['ms','taps','drags','visits','opens','magMs'].forEach(f=>cols.push(k+'_'+f)));
+      cols.push('appeal','why','whyOther','magazine','trendy','fresh','best');K.forEach(k=>cols.push('like_'+k,'chg_'+k));
+      const rows=load().map(p=>{const a=p.ans||{},r={id:p.id,ts:p.ts,lang:p.lang,order:(p.order||[]).join(''),first:p.first,last:lastOf(p)||'',switches:(p.sw||[]).length,ph1Ms:p.ph1Ms||'',ph2Ms:p.ph2Ms||''};
+        K.forEach(k=>{const o=(p.per||{})[k]||{};['ms','taps','drags','visits','opens','magMs'].forEach(f=>r[k+'_'+f]=o[f]??'')});
+        Object.assign(r,{appeal:a.appeal||'',why:(a.why||[]).join('+'),whyOther:a.whyOther||'',magazine:a.magazine||'',trendy:a.trendy||'',fresh:a.fresh||'',best:a.best||''});
+        K.forEach(k=>{r['like_'+k]=(a.like||{})[k]||'';r['chg_'+k]=(a.chg||{})[k]||''});return r});
+      const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+      dl('og_study_exp.csv','\ufeff'+cols.map(c).join(',')+'\n'+rows.map(r=>cols.map(k=>c(r[k])).join(',')).join('\n'),'text/csv')};
+  };
+  run();window.__ready=true;
+}
+
+if(q.has('admin'))admin();
+else if(UT){newP();screenExplore();window.__ready=true}
+else{screenIntro();window.__ready=true}
+</script>
+</body>
+</html>
