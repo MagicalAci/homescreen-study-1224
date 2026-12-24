@@ -9,7 +9,8 @@
 :root{--ink:#151413;--mut:#6f675f;--bg:#ece7e0;--card:#faf7f2;--ln:#d8d0c6}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'PingFang SC','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased}
-#app{max-width:560px;margin:0 auto;padding:22px 12px 70px}
+#app{max-width:560px;margin:0 auto;padding:22px 12px 100px}
+body.ut #app{padding:10px 12px 64px}
 h1{font-size:20px;line-height:1.4;margin-bottom:10px}
 h2{font-size:16px;margin:20px 0 6px}
 p{margin-bottom:10px}
@@ -41,8 +42,9 @@ textarea{min-height:60px;resize:vertical}
 #mag .mw{position:relative;overflow:hidden;border-radius:22px;background:#e6e2df;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 #mag iframe{position:absolute;left:0;top:0;width:393px;height:852px;border:0;transform-origin:0 0}
 .ld{position:absolute;inset:0;display:grid;place-items:center;background:#e6e2df;color:var(--mut);font-size:14px;z-index:3}
-.sw{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
-.sw button{flex:1 1 0;min-width:90px;max-width:170px;padding:11px 8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);font-weight:600;font-size:15px}
+/* 切换按钮固定在屏幕底部，手机上不用滚动就能看到 */
+.sw{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:560px;z-index:20;display:flex;gap:6px;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(236,231,224,.96);border-top:1px solid var(--ln);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sw button{flex:1 1 0;min-width:0;max-width:170px;padding:11px 6px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln);font-weight:600;font-size:15px}
 .sw button.on{background:var(--ink);color:#fff;box-shadow:none}
 .hint{text-align:center;color:var(--mut);font-size:13px;min-height:20px;margin-bottom:8px}
 .ctr{text-align:center}
@@ -66,7 +68,7 @@ const FULL=q.get('full')!=='0';               /* 默认显示整个手机首页�
 const MINMS=(+(q.get('min')||6))*1000;        /* 每种至少玩几秒才能点「玩完了」 */
 const KEY='og_study_exp_v2';
 const ALL={
- c:{v:'s1',  img:'assets/v-card.png', name:{en:'Colour cards',zh:'整齐摆放（彩色卡片）'}},
+ c:{v:'s1',  img:'assets/v-card.png', name:{en:'Colour cards',zh:'整齐摆放'}},
  f:{v:'s5',  img:'assets/v-flow.png', name:{en:'Carousel',    zh:'轮播位'}},
  r:{v:'s2',  img:'assets/v-row.png',  name:{en:'Cover row',   zh:'封面一排'}},
  s:{v:'s6',  img:'assets/v-fan.png',  name:{en:'Stack',       zh:'叠放'}},
@@ -137,7 +139,7 @@ zh:{
  q6:'每个月会出一期新的效果。哪个版本最能让你明确感觉到这一点，一眼就看出哪一期是最新的？',
  next:'下一步',
  diffTitle:'三个版本的区别',
- diffText:n=>`这三个版本的区别是这样的（只有「Trendy」这一块不同）：<ul><li><b>${n.f}</b>：封面排成一圈可以滑动的轮播，当期在中间。</li><li><b>${n.c}</b>：每一期是一张自己颜色的卡片，一样大，整整齐齐并排。</li><li><b>${n.s}</b>：封面像一摞杂志叠在一起，当期在最上面，拖动可以一本本翻。</li></ul>请带着这个再回去把每个版本试一遍：滑一滑、拖一拖、点一点。试完点下面的按钮。`,
+ diffText:n=>`这三个版本的区别是这样的（只有「Trendy」这一块不同）：<ul><li><b>${n.f}</b>：封面排成一圈可以滑动的轮播，当期在中间。</li><li><b>${n.c}</b>：每一期是一张自己颜色的彩色卡片，一样大，整整齐齐并排。</li><li><b>${n.s}</b>：封面像一摞杂志叠在一起，当期在最上面，拖动可以一本本翻。</li></ul>请带着这个再回去把每个版本试一遍：滑一滑、拖一拖、点一点。试完点下面的按钮。`,
  q7:'现在你知道区别了，整体上你觉得哪个最好？',
  q8:'每个版本，说一个你喜欢的地方，和一个你想改的地方。',
  like:'喜欢的一点',
@@ -151,6 +153,7 @@ const nm=id=>ALL[id].name[LANG]||ALL[id].name.en;
 
 /* ================= 工具 ================= */
 const $=s=>document.querySelector(s),app=$('#app');
+if(UT)document.body.classList.add('ut');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
@@ -179,12 +182,13 @@ function screenIntro(){
 /* ================= 切换体验 ================= */
 function screenExplore(ph){
   PH=ph||1;BASE={};SET.forEach(k=>BASE[k]=PER[k].ms);
-  const W=Math.min(innerWidth-24,FULL?420:460),s=W/393,y0=FULL?0:504,H=(852-y0)*s;
+  const y0=FULL?0:504,W=Math.min(innerWidth-24,FULL?420:460),s=W/393,H=(852-y0)*s;
   const nmAll={};Object.keys(ALL).forEach(k=>nmAll[k]=nm(k));
   app.innerHTML=`${UT?'':`<h1>${PH===2?T.diffTitle:T.exTitle}</h1>`}<p${UT?' class="mut"':' style="font-size:15px"'}>${UT?T.utText:(PH===2?T.diffText(nmAll):T.exText+(OPEN?'':T.noOpen))}</p>
   <div class="vw" id="vw" style="width:${W}px;height:${H}px"><div class="fr" style="top:${-y0*s}px;transform:scale(${s})">${ORD.map(k=>`<iframe data-k="${k}" src="cover/index.html?v=${ALL[k].v}&bare=1&nol=1" title="${esc(nm(k))}"></iframe>`).join('')}</div><div class="ld" id="ld">${T.loading}</div></div>
   <div class="sw" id="sw">${ORD.map(k=>`<button data-k="${k}">${esc(nm(k))}</button>`).join('')}</div>
   ${UT?'':`<div class="hint" id="hint"></div><div class="ctr"><button class="btn" id="dn" disabled>${T.done}</button></div>`}`;
+  fit();
   READY=0;CUR=null;TSTART=performance.now();
   app.querySelectorAll('iframe').forEach(f=>{
     const k=f.dataset.k;
@@ -201,6 +205,16 @@ function screenExplore(ph){
     document.addEventListener('visibilitychange',vis);
   }
 }
+/* 手机框按屏幕高度缩小，保证手机框和底部的切换按钮同时在屏幕里（宽度够时也不放大过 460px） */
+function fit(){
+  const vw=$('#vw'),fr=vw&&vw.querySelector('.fr');if(!vw||!fr)return;
+  const y0=FULL?0:504,maxW=Math.min(innerWidth-24,FULL?420:460),avail=innerHeight-(UT?124:104);
+  const s=Math.max(.5,Math.min(maxW/393,avail/(852-y0)));
+  vw.style.width=Math.round(393*s)+'px';vw.style.height=Math.round((852-y0)*s)+'px';
+  fr.style.top=(-y0*s)+'px';fr.style.transform='scale('+s+')';
+}
+let FITT=0;
+addEventListener('resize',()=>{clearTimeout(FITT);FITT=setTimeout(fit,200)});
 function vis(){if(document.hidden)stop();else if(CUR&&!MAG)T0=performance.now()}
 function stop(){if(CUR&&T0){PER[CUR].ms+=Math.round(performance.now()-T0);T0=0}}
 /* 点封面 → 打开杂志（目录页 mag/，条件由 ?toc= 定），杂志里的 X 回到首页 */
